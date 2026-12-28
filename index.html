@@ -105,11 +105,11 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1615"></script>
-<script src="config.js?v=20261228-1615"></script>
+<script src="report.js?v=20261228-1630"></script>
+<script src="config.js?v=20261228-1630"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1615';
+const VER = '20261228-1630';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -121,6 +121,8 @@ const $ = id => document.getElementById(id), KEY = 'climax-report-v1', R = windo
 const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = ymd(new Date());
 const S = { month: today.slice(0, 7), sport: '클라이밍', club: '클라이맥스', writer: '', president: '', members: [], places: [], spots: [], skip: [], acts: [], saved: {}, cur: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 쓰면 새로 시작 */ }
+// 열 때마다 이번 달을 보여준다. 다른 달에서 고친 내용은 sync가 saved에 보관한다
+S.month = today.slice(0, 7);
 S.written = today; [S.acts, ...Object.values(S.saved)].flat().forEach(a => { a.photos = []; a.busy = a.lost = false; });
 let seq = [S.acts, ...Object.values(S.saved)].flat().reduce((m, a) => Math.max(m, a.id), 0);
 const bare = a => ({ ...a, photos: [] });
