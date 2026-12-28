@@ -96,22 +96,20 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <datalist id="places"></datalist></section>
 </div>
 <style>
-#mon,#acc{grid-column:1/-1;margin:0 0 36px}#acc .tape{margin-bottom:16px}#accForm{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:14px;align-items:end;max-width:820px}#accForm .rep{background:var(--ink);color:#fff}@media(max-width:560px){#accForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accForm label:nth-of-type(3),#accForm button{grid-column:1/-1}}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:var(--w)}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover,#accForm .rep:hover{background:var(--red)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
+#mon,#acc{grid-column:1/-1;margin:0 0 36px}#acc .tape{margin-bottom:16px}#acctLink{display:inline-flex;align-items:center;min-height:46px;padding:8px 18px;border-radius:4px;background:var(--ink);color:#fff;font-weight:700;text-decoration:none}#acctLink:hover{background:var(--red)}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:var(--w)}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover{background:var(--red)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
 
 #warn{padding-left:18px;margin:12px 0;font-size:15px}#warn li{margin-bottom:6px}#warn .bad{color:var(--act);font-weight:600}
 </style>
 <section id="mon"><h2 class="tape" style="--t:var(--yel)">월별 다운로드</h2>
 <table><thead><tr><th>월</th><th>제출</th><th>파일</th></tr></thead><tbody id="monRows"></tbody></table><p class="note" id="monMsg" role="status">제출된 활동이 생기면 월별로 나와요.</p></section>
-<section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌 추가 등록</h2>
-<form id="accForm"><label>이름<input id="acName" autocomplete="off" list="names"></label><label>은행<select id="acBank"></select></label><label>계좌번호<input id="acNo" inputmode="numeric" autocomplete="off"></label><button class="rep">저장</button></form>
-<p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
-</section></main>
+<section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌</h2>
+<p>계좌번호는 본인 구글 계정으로 로그인해야 열리는 계좌 페이지에서만 다뤄요. 송금시트도 거기서 받아요.</p><p style="margin-top:14px"><a id="acctLink" target="_blank" rel="noopener">계좌 페이지 열기</a></p></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1720"></script>
-<script src="config.js?v=20261228-1720"></script>
+<script src="report.js?v=20261228-1800"></script>
+<script src="config.js?v=20261228-1800"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1720';
+const VER = '20261228-1800';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -163,7 +161,7 @@ async function loadPhotos(files, act) {
 }
 const pick = (input, fn) => { input.onchange = () => { const f = [...input.files]; input.value = ''; if (f.length) fn(f); }; };
 
-const acctNames = () => (accts || []).map(a => a.name), everyone = () => [...new Set([...acctNames(), ...S.acts.flatMap(a => a.members)])].sort((a, b) => a.localeCompare(b, 'ko'));
+const acctNames = () => accts || [], everyone = () => [...new Set([...acctNames(), ...S.acts.flatMap(a => a.members)])].sort((a, b) => a.localeCompare(b, 'ko'));
 function drawRoster() {
   const has = new Set(acctNames()), all = everyone();
   $('names').replaceChildren(...all.map(m => el('option', { value: m })));
@@ -202,7 +200,7 @@ function heads() {
   });
 }
 let subs = null; // 제출 목록
-let accts = null; // 활동비 계좌 (이름이 곧 회원 명단)
+let accts = null; // 활동비 계좌가 있는 사람 이름 (곧 회원 명단). 계좌번호는 받지 않는다
 let blocked = []; // 보고서를 만들 수 없는 이유
 function drawSum() {
   const { sheets, weeks } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), bad = [], warn = [];
@@ -211,7 +209,7 @@ function drawSum() {
   if (S.acts.some(a => a.busy)) bad.push('제출된 사진을 불러오는 중이에요.');
   if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
   if (!S.month) bad.push('활동 연월을 골라 주세요.');
-  if (accts) { const has = new Set(acctNames().map(squash)), lost = [...T.count.keys()].filter(n => !has.has(squash(n))); if (lost.length) warn.push(`계좌 명단에 없는 이름이에요: ${lost.join(', ')}. 오타인지 확인하거나 아래에서 계좌를 등록해 주세요`); }
+  if (accts) { const has = new Set(acctNames().map(squash)), lost = [...T.count.keys()].filter(n => !has.has(squash(n))); if (lost.length) warn.push(`계좌 명단에 없는 이름이에요: ${lost.join(', ')}. 오타인지 확인하거나 계좌 페이지에서 등록해 주세요`); }
   if (T.count.size > 75 || T.guests.size > 25 || sheets.some(s => { const m = R.merge(s); return m.members.length > 60 || m.guests.length > 20; })) bad.push('양식에 들어가는 인원수를 넘었어요.');
   sheets.forEach((s, i) => { const n = s.reduce((t, a) => t + a.photos.length, 0); if (n > 2) warn.push(`${i + 1}회 시트: 사진 ${n}장 중 앞의 ${s.length > 1 ? '활동별 1장씩, ' : ''}2장만 들어가요`); });
   S.acts.forEach(a => {
@@ -315,7 +313,7 @@ function drawMonths() {
   const months = [...new Set([...subs.map(x => x.date.slice(0, 7)), ...extra])].sort().reverse();
   $('monRows').replaceChildren(...months.map(m => { const name = `${m.slice(2, 4)}년 ${+m.slice(5)}월`; return el('tr', {},
     el('td', { textContent: name }), el('td', { textContent: subs.filter(x => x.date.slice(0, 7) === m).length + '건' }),
-    el('td', {}, el('div', { className: 'row' }, el('button', { className: 'rep', textContent: '보고서 다운', 'aria-label': name + ' 보고서 다운', onclick: () => downMonth(m, name) }), el('button', { className: 'pay', textContent: '송금시트 다운', 'aria-label': name + ' 송금시트 다운', onclick: () => downPay(m, name) })))); }));
+    el('td', {}, el('div', { className: 'row' }, el('button', { className: 'rep', textContent: '보고서 다운', 'aria-label': name + ' 보고서 다운', onclick: () => downMonth(m, name) }), el('button', { className: 'pay', textContent: '송금시트', 'aria-label': name + ' 송금시트', onclick: () => downPay(m, name) })))); }));
   if (months.length && /나와요/.test($('monMsg').textContent)) $('monMsg').textContent = '';
 }
 const monSay = t => { $('monMsg').textContent = t; };
@@ -333,46 +331,20 @@ async function downMonth(m, name) {
 }
 
 // ---- 송금시트와 계좌 ----
-const BANKS = { 국민: 4, 신한: 88, 우리: 20, 하나: 81, 카카오뱅크: 90, 토스뱅크: 92, 케이뱅크: 89, 농협: 11, 기업: 3, 새마을금고: 45, 우체국: 71, 신협: 48, SC제일: 23, 한국씨티: 27, 'iM뱅크(대구)': 31, 부산: 32, 경남: 39, 광주: 34, 전북: 37, 제주: 35, 수협: 7, 산업: 2, 산림조합: 64, 저축: 50, HSBC: 54, 도이치뱅크: 55, JP모간: 57, BOA: 60, BNP파리바: 61, 중국공상: 62, 중국: 63, 중국건설: 67 };
-const PAY = { 1: 10000, 2: 30000, 3: 50000, 4: 50000 }; // 활동비 (횟수별)
-const squash = t => String(t).replace(/\s/g, '');
-$('acBank').replaceChildren(el('option', { value: '', textContent: '고르기' }), ...Object.keys(BANKS).map(b => el('option', { value: b, textContent: b })));
-async function acctCall(op, d, done) {
-  const m = $('accMsg'); m.textContent = '저장하는 중이에요.';
-  try { accts = (await call(op, d)).items; m.textContent = done; draw(); return true; }
-  catch (e) { m.textContent = e.say || '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; return false; }
-}
-async function loadAccts() {
-  if (!API) { $('acc').hidden = true; return; }
-  try { accts = (await call('accounts')).items; draw(); } catch (e) { $('accMsg').textContent = '계좌 목록을 불러오지 못했어요. 새로고침해 주세요.'; }
-}
-$('accForm').onsubmit = async e => {
-  e.preventDefault();
-  const x = { name: $('acName').value.trim(), bank: $('acBank').value, no: $('acNo').value.replace(/\s/g, '') };
-  if (!x.name || !x.bank || !/^[0-9-]{8,24}$/.test(x.no)) { $('accMsg').textContent = '이름, 은행, 계좌번호(숫자)를 모두 채워 주세요.'; return; }
-  const had = accts && accts.some(a => a.name === x.name);
-  if (await acctCall('saveAccounts', { items: [x] }, `${x.name} 계좌를 ${had ? '바꿨어요' : '추가했어요'}.`)) { $('acName').value = $('acNo').value = $('acBank').value = ''; $('acName').focus(); }
-};
-// 하나은행 다건이체 업로드 양식(.xls)과 같은 칸·형식으로 만든다. 만드는 도구는 처음 누를 때만 불러온다
-let xlsLib = null;
-const loadXls = () => xlsLib = xlsLib || new Promise((ok, no) => { const s = el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', integrity: 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw', crossOrigin: 'anonymous', onload: () => ok(window.XLSX), onerror: () => { xlsLib = null; no(new Error('xls')); } }); document.head.append(s); });
+const PAYPAGE = (window.CLIMAX || {}).pay || '', squash = t => String(t).replace(/\s/g, '');
+$('acctLink').href = PAYPAGE; $('acc').hidden = !PAYPAGE;
+async function loadAccts() { try { accts = (await call('names')).items; draw(); } catch (e) { /* 이름을 못 받아도 활동과 보고서는 쓸 수 있다 */ } }
+// 그 달 이름과 횟수만 서버에 넘기고, 송금시트는 구글 로그인이 필요한 계좌 페이지에서 만든다
 async function downPay(m, name) {
-  if (!accts) return monSay('계좌 목록을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
-  if (!await openMonth(m, name)) return;
-  const { sheets, weeks } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), by = new Map(accts.map(a => [squash(a.name), a]));
-  if (!T.count.size) return monSay(`${name}에 참여자가 없어요.`);
-  const people = [...T.count], miss = people.filter(([n]) => !by.has(squash(n))).map(([n]) => n), many = people.filter(([, c]) => !(c in PAY)).map(([n]) => n);
-  if (many.length) return monSay(`5회 이상은 활동비 금액이 정해져 있지 않아요: ${many.join(', ')}.`);
-  const memo = `클맥${m.slice(2, 4)}Y${+m.slice(5)}월활동비`;
-  let X; try { X = await loadXls(); } catch (e) { return monSay('송금시트를 만드는 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
-  const T1 = v => ({ t: 's', v, z: '@' }), head = ['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'].map(T1);
-  // 계좌번호는 글자로 넣어 앞의 0과 끝자리가 그대로 남는다. 계좌가 없으면 은행·계좌번호만 비운다
-  const rows = people.map(([n, c]) => { const a = by.get(squash(n)); return [a ? { t: 'n', v: BANKS[a.bank] } : null, a ? T1(a.no.replace(/\D/g, '')) : null, { t: 'n', v: PAY[c], z: '0_ ' }, T1(a ? a.name : n), T1(memo), T1(memo), null]; });
-  const ws = X.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = [12, 23, 17, 12, 22, 20, 15].map(wch => ({ wch }));
-  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Sheet1');
-  const url = URL.createObjectURL(new Blob([X.write(wb, { bookType: 'biff8', type: 'array' })], { type: 'application/vnd.ms-excel' }));
-  const a = el('a', { href: url, download: `송금시트_${m.slice(2, 4)}년${+m.slice(5)}월_클라이맥스.xls` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
-  monSay(`${name} 송금시트: ${people.length}명, 합계 ${num(people.reduce((t, [, c]) => t + PAY[c], 0))}원.` + (T.guests.size ? ` 비회원 ${T.guests.size}명은 넣지 않았어요.` : '') + (miss.length ? ` 계좌가 없어서 은행과 계좌번호를 비워 둔 사람: ${miss.join(', ')}.` : ''));
+  const w = window.open('', '_blank'), stop = t => { if (w) w.close(); monSay(t); };
+  if (!await openMonth(m, name)) return stop('');
+  const T = R.tally(R.assign(S.acts).sheets.map(R.merge)), people = [...T.count], many = people.filter(([, c]) => c > 4).map(([n]) => n);
+  if (!people.length) return stop(`${name}에 참여자가 없어요.`);
+  if (many.length) return stop(`5회 이상은 활동비 금액이 정해져 있지 않아요: ${many.join(', ')}.`);
+  try { await call('tally', { month: m, people }); } catch (e) { return stop(e.say || '송금 명단을 넘기지 못했어요. 잠시 뒤 다시 눌러 주세요.'); }
+  const url = PAYPAGE + '?m=' + m;
+  monSay(`${name} 명단 ${people.length}명을 계좌 페이지로 넘겼어요. 새로 열린 페이지에서 송금시트를 받으세요.` + (T.guests.size ? ` 비회원 ${T.guests.size}명은 넣지 않았어요.` : ''));
+  if (w) { w.opener = null; w.location.href = url; } else $('monMsg').append(' ', el('a', { href: url, target: '_blank', rel: 'noopener', textContent: '계좌 페이지 열기' }));
 }
 
 // ---- 입력 페이지 ----
