@@ -105,11 +105,11 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1515"></script>
-<script src="config.js?v=20261228-1515"></script>
+<script src="report.js?v=20261228-1530"></script>
+<script src="config.js?v=20261228-1530"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1515';
+const VER = '20261228-1530';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -364,7 +364,7 @@ async function downPay(m, name) {
   const people = [...T.count], miss = people.filter(([n]) => !by.has(squash(n))).map(([n]) => n), many = people.filter(([, c]) => !(c in PAY)).map(([n]) => n);
   if (many.length) return monSay(`5회 이상은 활동비 금액이 정해져 있지 않아요: ${many.join(', ')}.`);
   const memo = `클맥${m.slice(2, 4)}Y${+m.slice(5)}월활동비`;
-  const lines = [['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'], ...people.map(([n, c]) => { const a = by.get(squash(n)); return [a ? BANKS[a.bank] : '', a ? a.no.replace(/-/g, '') : '', PAY[c], a ? a.name : n, memo, memo, '']; // 계좌가 없으면 은행·계좌번호만 비운다
+  const lines = [['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'], ...people.map(([n, c]) => { const a = by.get(squash(n)); return [a ? BANKS[a.bank] : '', a ? `="${a.no.replace(/\D/g, '')}"` : '', PAY[c], a ? a.name : n, memo, memo, '']; // 계좌가 없으면 은행·계좌번호만 비운다. ="번호"로 써야 엑셀이 1.0E+11로 줄이거나 앞의 0을 지우지 않는다
   })];
   const url = URL.createObjectURL(new Blob([cp949(lines.map(l => l.map(cell).join(',')).join('\r\n') + '\r\n')], { type: 'text/csv' }));
   const a = el('a', { href: url, download: `송금시트_${m.slice(2, 4)}년${+m.slice(5)}월_클라이맥스.csv` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
