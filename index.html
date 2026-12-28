@@ -60,7 +60,7 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 .drop{display:block;width:100%;border-radius:4px;background:radial-gradient(circle,#0d1c96 2px,transparent 2.6px) 0 0/28px 28px,var(--wall);color:#fff;padding:34px 16px;text-align:center}.drop:hover{background:radial-gradient(circle,#0d1c96 2px,transparent 2.6px) 0 0/28px 28px,var(--deep)}.drop b{display:block;font-size:24px;font-weight:900;line-height:1.25;letter-spacing:-.03em;margin-bottom:2px}.drop.over{outline:4px solid var(--pink)}
 .note{font-size:14px;color:var(--soft);margin-top:8px}
 .act{border-top:4px solid var(--ink);padding:18px 0 10px;margin-top:28px}.act .row .chip{padding-inline:14px}.act .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
-.f{display:grid;grid-template-columns:170px minmax(0,1fr) 120px;gap:10px;margin-bottom:12px}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f .place{grid-column:1/-1;order:3}}
+.f{display:grid;grid-template-columns:170px minmax(0,1fr);gap:10px;margin-bottom:12px}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f .place{grid-column:1/-1;order:3}}
 .photos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ph{position:relative;height:120px}.ph img{height:120px;max-width:200px;object-fit:cover;border-radius:4px;display:block}.ph button{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;background:#0c1240d9;color:#fff}.ph span{position:absolute;left:4px;bottom:4px;background:#0c1240d9;color:#fff;font-size:13px;border-radius:5px;padding:1px 6px}
 .addph{width:120px;height:120px}
 .guest{display:flex;gap:8px;margin-top:8px}.guest button{flex:none}.txt{color:var(--act);border:0;background:none;padding:8px 4px}
@@ -130,7 +130,7 @@ const bare = a => ({ ...a, photos: [] });
 const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, acts: S.acts.map(bare), saved: Object.fromEntries(Object.entries(S.saved).map(([m, l]) => [m, l.map(bare)])) })); } catch (e) { /* 무시 */ } };
 const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const k in p) k in n && k !== 'list' ? n[k] = p[k] : n.setAttribute(k, p[k]); n.append(...kids); return n; };
 const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, num = n => n.toLocaleString('ko-KR');
-const newAct = o => { const a = { id: ++seq, date: '', place: '', content: '', sheet: 0, members: [], guests: [], photos: [], ...o }; S.acts.push(a); return a; };
+const newAct = o => { const a = { id: ++seq, date: '', place: '', content: '', members: [], guests: [], photos: [], ...o }; S.acts.push(a); return a; };
 
 // 직접 적은 장소를 사진 좌표와 함께 기억해 다음 달부터 자동으로 채운다
 function learn(a) {
@@ -177,8 +177,7 @@ function drawActs() {
       el('div', { className: 'photos' }, ...a.photos.map((p, i) => el('div', { className: 'ph' }, el('img', { src: p.url, alt: '활동 사진 ' + (i + 1) }), el('span', { textContent: p.taken ? `${md(p.taken)} ${p.time}${p.gps ? ' · 위치' : ''}` : '촬영정보 없음' }), el('button', { textContent: '×', 'aria-label': '사진 빼기', onclick: () => { URL.revokeObjectURL(p.url); a.photos.splice(i, 1); draw(); } }))), el('button', { className: 'addph', textContent: '사진 추가', onclick: () => file.click() }), file),
       el('div', { className: 'f' },
         el('label', {}, '날짜', el('input', { type: 'date', id: id + 'd', value: a.date, onchange: e => { a.date = e.target.value; heads(); soft(); } })),
-        el('label', { className: 'place' }, '장소', el('input', { id: id + 'p', value: a.place, list: 'places', autocomplete: 'off', placeholder: '직접 입력, 예: 서울숲클라이밍 구로점', oninput: e => { a.place = e.target.value.trim(); text.placeholder = R.autoText(a.place); soft(); }, onchange: () => { learn(a); heads(); } })),
-        el('label', {}, '시트', el('select', { id: id + 's', onchange: e => { a.sheet = +e.target.value; draw(); } }, ...['자동', '1회', '2회', '3회', '4회'].map((t, i) => el('option', { value: i, textContent: t, selected: i === a.sheet }))))),
+        el('label', { className: 'place' }, '장소', el('input', { id: id + 'p', value: a.place, list: 'places', autocomplete: 'off', placeholder: '직접 입력, 예: 서울숲클라이밍 구로점', oninput: e => { a.place = e.target.value.trim(); text.placeholder = R.autoText(a.place); soft(); }, onchange: () => { learn(a); heads(); } }))),
       el('p', { className: 'note hint', id: id + 'i' }),
       el('label', { textContent: '참석자' }),
       el('div', { className: 'row' }, ...S.members.map(m => el('button', { className: 'chip', textContent: m, 'aria-pressed': a.members.includes(m), onclick: e => { const on = !a.members.includes(m); a.members = on ? [...a.members, m] : a.members.filter(x => x !== m); e.target.setAttribute('aria-pressed', on); soft(); } }))),
@@ -195,16 +194,16 @@ function heads() {
   S.acts.forEach(a => {
     if (!$('a' + a.id + 'h')) return; // 사진을 읽는 중이라 아직 그려지지 않은 활동
     const i = sheets.findIndex(s => s.includes(a));
-    $('a' + a.id + 'h').textContent = (a.date ? md(a.date) + ' 활동' : '날짜 없는 활동') + ' · ' + (i < 0 ? '시트 자리 없음' : `${i + 1}회 시트` + (sheets[i].length > 1 ? '에 함께' : ''));
+    $('a' + a.id + 'h').textContent = (a.date ? md(a.date) + ' 활동' : '날짜 없는 활동') + ' · ' + `${i + 1}회` + (sheets[i].length > 1 ? ' (같은 주)' : '');
     $('a' + a.id + 'i').textContent = placeHint(a);
   });
 }
 function drawSum() {
-  const { sheets, over } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), bad = [], warn = [];
+  const { sheets, weeks } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), bad = [], warn = [];
   $('won').textContent = num(T.won);
   $('sum').replaceChildren(...[...T.rows.map(r => [r.k + '회', r.n, r.won]), ['비회원', T.g.n, T.g.won]].map(r => el('tr', {}, ...[r[0], r[1] + '명', num(r[2]) + '원'].map(t => el('td', { textContent: t })))));
   $('counts').textContent = [...T.count].map(([n, c]) => `${n} ${c}회`).join(', ');
-  if (over.length) bad.push(`양식은 4회(4주)까지라 ${over.map(a => a.date ? md(a.date) : '날짜 없는').join(', ')} 활동이 들어갈 자리가 없어요. 함께 넣을 시트를 골라 주세요.`);
+  if (weeks > 4) warn.push(`활동한 주가 ${weeks}주예요. 양식이 4회까지라 다섯째 주부터는 4회 시트에 함께 적혀요`);
   if (!S.acts.length) bad.push('활동을 하나 이상 넣어 주세요.');
   if (S.acts.some(a => a.busy)) bad.push('제출된 사진을 불러오는 중이에요.');
   if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
@@ -397,8 +396,7 @@ const cell = v => /[",\r\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : St
 async function downPay(m, name) {
   if (!accts) return monSay('계좌 목록을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
   if (!await openMonth(m, name)) return;
-  const { sheets, over } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), by = new Map(accts.map(a => [squash(a.name), a]));
-  if (over.length) return monSay(`${name}에 시트에 들어가지 못한 활동이 있어요. 위에서 시트를 먼저 골라 주세요.`);
+  const { sheets, weeks } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), by = new Map(accts.map(a => [squash(a.name), a]));
   if (!T.count.size) return monSay(`${name}에 참여자가 없어요.`);
   const people = [...T.count], miss = people.filter(([n]) => !by.has(squash(n))).map(([n]) => n), many = people.filter(([, c]) => !(c in PAY)).map(([n]) => n);
   if (miss.length) { $('acName').value = miss[0]; return monSay(`계좌가 없는 사람이 있어서 송금시트를 만들지 않았어요: ${miss.join(', ')}. 아래에서 계좌를 등록한 뒤 다시 눌러 주세요.`); }
