@@ -186,13 +186,13 @@ function drawSum() {
   $('won').textContent = num(T.won);
   $('sum').replaceChildren(...[...T.rows.map(r => [r.k + '회', r.n, r.won]), ['비회원', T.g.n, T.g.won]].map(r => el('tr', {}, ...[r[0], r[1] + '명', num(r[2]) + '원'].map(t => el('td', { textContent: t })))));
   $('counts').textContent = [...T.count].map(([n, c]) => `${n} ${c}회`).join(', ');
-  if (over.length) bad.push(`양식은 4회까지라 ${over.map(a => a.date ? md(a.date) : '날짜 없는').join(', ')} 활동이 들어갈 자리가 없어요. 함께 넣을 시트를 골라 주세요.`);
+  if (over.length) bad.push(`양식은 4회(4주)까지라 ${over.map(a => a.date ? md(a.date) : '날짜 없는').join(', ')} 활동이 들어갈 자리가 없어요. 함께 넣을 시트를 골라 주세요.`);
   if (!S.acts.length) bad.push('활동을 하나 이상 넣어 주세요.');
   if (S.acts.some(a => a.busy)) bad.push('제출된 사진을 불러오는 중이에요.');
   if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
   if (!S.month || !S.written) bad.push('활동 연월과 작성일을 채워 주세요.');
   if (T.count.size > 75 || T.guests.size > 25 || sheets.some(s => { const m = R.merge(s); return m.members.length > 60 || m.guests.length > 20; })) bad.push('양식에 들어가는 인원수를 넘었어요.');
-  sheets.forEach((s, i) => { const n = s.reduce((t, a) => t + a.photos.length, 0); if (n > 2) warn.push(`${i + 1}회 시트에 사진이 ${n}장이에요. 2장만 남기고 빼 주세요`); });
+  sheets.forEach((s, i) => { const n = s.reduce((t, a) => t + a.photos.length, 0); if (n > 2) warn.push(`${i + 1}회 시트: 사진 ${n}장 중 앞의 ${s.length > 1 ? '활동별 1장씩, ' : ''}2장만 들어가요`); });
   S.acts.forEach(a => {
     const n = a.date ? md(a.date) : '날짜 없는 활동', miss = [!a.date && '날짜', !a.place && '장소', !a.members.length && '참석자', !a.photos.length && '사진'].filter(Boolean);
     if (miss.length) warn.push(`${n}: ${miss.join(', ')} 없음`);
