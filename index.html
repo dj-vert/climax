@@ -64,7 +64,7 @@ section{margin-bottom:36px}section>h2{margin-bottom:12px}
 #fWho>div{display:flex;gap:8px;margin-bottom:8px}#fWho button{flex:none}#shots:empty{display:none}#shots{margin:12px 0 0}#toAdmin{display:inline-block;margin-top:28px;color:var(--ink)}
 </style>
 <form id="send" class="in" novalidate>
-<div class="g"><h2>사진</h2><button type="button" class="drop" id="shotDrop"><b>사진 올리기</b>원본 사진만 업로드해 주세요</button><input type="file" id="shotFile" accept="image/jpeg,image/png,.heic,.heif" multiple hidden><div class="photos" id="shots"></div><p class="note" id="shotMsg" role="status"></p></div>
+<div class="g"><h2>사진</h2><button type="button" class="drop" id="shotDrop"><b>사진 올리기</b>원본 사진만 업로드해 주세요 (최대 2장)</button><input type="file" id="shotFile" accept="image/jpeg,image/png,.heic,.heif" multiple hidden><div class="photos" id="shots"></div><p class="note" id="shotMsg" role="status"></p></div>
 <div class="g"><label for="fDate">날짜</label><input type="date" id="fDate"></div>
 <div class="g"><label for="fPlace">위치</label><input id="fPlace" list="places" autocomplete="off" placeholder="예: 서울숲클라이밍 구로점"></div>
 <div class="g"><h2>참여자</h2><div id="fWho"></div><button type="button" id="fAdd">추가</button><datalist id="names"></datalist></div>
@@ -133,6 +133,7 @@ async function loadPhotos(files, act) {
     if (!i || i.ext === 'heic') { bad.push(i ? `${f.name}: HEIC는 엑셀에서 열리지 않아요. 아이폰 설정 > 카메라 > 포맷을 '높은 호환성'으로 바꾸거나 JPG로 보내 주세요.` : `${f.name}: JPG나 PNG 사진이 아니에요.`); continue; }
     const p = { ...i, bytes, url: URL.createObjectURL(f) }, gym = i.gps && R.nearest(i.gps, S.spots);
     const to = act || S.acts.find(a => i.taken && a.date === i.taken && (!gym || !a.place || a.place === gym.name)) || S.acts.find(a => !i.taken && !a.date) || newAct({ date: i.taken });
+    if (to.photos.length >= 2) { bad.push(`${f.name}: 활동마다 사진은 2장까지예요.`); URL.revokeObjectURL(p.url); continue; }
     if (!to.date && i.taken) to.date = i.taken;
     if (!to.place && gym) to.place = gym.name;
     to.photos.push(p); to.lost = false; n++;
@@ -191,6 +192,7 @@ function drawSum() {
   if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
   if (!S.month || !S.written) bad.push('활동 연월과 작성일을 채워 주세요.');
   if (T.count.size > 75 || T.guests.size > 25 || sheets.some(s => { const m = R.merge(s); return m.members.length > 60 || m.guests.length > 20; })) bad.push('양식에 들어가는 인원수를 넘었어요.');
+  sheets.forEach((s, i) => { const n = s.reduce((t, a) => t + a.photos.length, 0); if (n > 2) warn.push(`${i + 1}회 시트에 사진이 ${n}장이에요. 2장만 남기고 빼 주세요`); });
   S.acts.forEach(a => {
     const n = a.date ? md(a.date) : '날짜 없는 활동', miss = [!a.date && '날짜', !a.place && '장소', !a.members.length && '참석자', !a.photos.length && '사진'].filter(Boolean);
     if (miss.length) warn.push(`${n}: ${miss.join(', ')} 없음`);
@@ -289,6 +291,7 @@ function sync() {
 }
 
 // ---- 입력 페이지 ----
+const MAX = 2; // 활동 하나, 시트 하나에 들어가는 사진 수
 const F = { photos: [], who: [''], autoDate: '', autoPlace: '' };
 function drawForm() {
   $('shots').replaceChildren(...F.photos.map((p, i) => el('div', { className: 'ph' }, el('img', { src: p.url, alt: '올릴 사진 ' + (i + 1) }), el('button', { type: 'button', textContent: '×', 'aria-label': '사진 빼기', onclick: () => { URL.revokeObjectURL(p.url); F.photos.splice(i, 1); drawForm(); } }))));
@@ -300,14 +303,16 @@ function drawWho(focus) {
 }
 const addWho = () => { F.who.push(''); drawWho(true); };
 async function addShots(files) {
-  const say = [];
+  const say = []; let extra = 0;
   for (const f of files) {
     const bytes = new Uint8Array(await f.arrayBuffer()), i = R.readPhoto(bytes);
     if (!i || i.ext === 'heic') { say.push(i ? `${f.name}은 HEIC라서 쓸 수 없어요. JPG로 올려 주세요.` : `${f.name}은 JPG나 PNG 사진이 아니에요.`); continue; }
     if (!i.taken) { say.push(`${f.name}은 원본이 아니라서 올릴 수 없어요. 카메라로 찍은 원본 사진을 골라 주세요. 캡처한 사진이나 메신저로 받은 압축 사진은 안 돼요.`); continue; }
     if (f.size > 32 * 1048576) { say.push(`${f.name}은 32MB를 넘어요.`); continue; }
+    if (F.photos.length >= MAX) { extra++; continue; }
     F.photos.push({ ...i, bytes, url: URL.createObjectURL(f) });
   }
+  if (extra) say.push(`사진은 최대 ${MAX}장이라 ${extra}장은 넣지 않았어요. 바꾸려면 넣은 사진을 먼저 빼 주세요.`);
   const d = F.photos.find(p => p.taken), g = F.photos.find(p => p.gps), gym = g && R.nearest(g.gps, S.spots);
   // 직접 고친 값은 덮어쓰지 않는다
   if (d && $('fDate').value === F.autoDate) $('fDate').value = F.autoDate = d.taken;
