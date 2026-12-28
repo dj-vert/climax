@@ -51,7 +51,7 @@ header button{background:var(--deep);color:#fff}header button:hover{background:#
 <p id="importMsg" role="status" style="margin:10px 0 0" hidden></p></div>
 </header>
 <style>
-main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding-block:32px 64px;align-items:start}
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:12px;padding-block:32px 64px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 section{margin-bottom:36px}section>h2{margin-bottom:16px}
 .chip{background:#fff;box-shadow:inset 0 0 0 2px var(--line)}.chip[aria-pressed=true]{background:var(--mint);box-shadow:none}
@@ -89,25 +89,14 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <section><h2 class="tape" style="--t:var(--pink)">활동</h2>
 <button class="drop" id="drop"><b>사진을 한꺼번에 넣기</b>촬영일과 위치를 읽어서 날짜와 암장을 자동으로 채워요</button><input type="file" id="bulk" accept="image/jpeg,image/png,.heic,.heif" multiple hidden>
 <p class="note" id="photoMsg" role="status"></p>
-<div id="acts"></div><p style="margin-top:14px"><button id="addAct">사진 없이 활동 추가</button></p>
+<ul id="warn"></ul><div id="acts"></div><p style="margin-top:14px"><button id="addAct">사진 없이 활동 추가</button></p>
 <datalist id="places"></datalist></section>
 </div>
 <style>
-#mon,#acc{grid-column:1/-1;margin:0}#acc .tape{margin-bottom:16px}#accForm{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:14px;align-items:end;max-width:820px}#accForm .rep{background:var(--ink);color:#fff}@media(max-width:560px){#accForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accForm label:nth-of-type(3),#accForm button{grid-column:1/-1}}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:900}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover,#accForm .rep:hover{background:var(--wall)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
+#mon,#acc{grid-column:1/-1;margin:0 0 36px}#acc .tape{margin-bottom:16px}#accForm{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:14px;align-items:end;max-width:820px}#accForm .rep{background:var(--ink);color:#fff}@media(max-width:560px){#accForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accForm label:nth-of-type(3),#accForm button{grid-column:1/-1}}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:900}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover,#accForm .rep:hover{background:var(--wall)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
 
-aside table{width:100%;border-collapse:collapse;margin:12px 0}aside td,aside th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600}aside td:first-child,aside th:first-child{text-align:left}aside th{font-size:14px;color:var(--soft)}
-.won{font:400 56px/1 var(--disp);letter-spacing:.01em;margin-top:16px}.won small{font:900 24px/1 "Pretendard Variable",sans-serif;margin-left:6px}
-#save{width:100%;background:var(--ink);color:#fff;font-size:21px;font-weight:900;min-height:64px;margin-top:14px;border-radius:40px 30px 44px 28px/34px 40px 28px 38px}#save:hover{background:var(--wall)}
 #warn{padding-left:18px;margin:12px 0;font-size:15px}#warn li{margin-bottom:6px}#warn .bad{color:var(--act);font-weight:600}
-aside details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}summary{cursor:pointer;padding:8px 0}aside details label{margin-top:10px}
 </style>
-<aside><h2 class="tape" style="--t:var(--org)">지원금 합계</h2><div class="won"><span id="won">0</span><small>원</small></div>
-<table><thead><tr><th>구분</th><th>인원</th><th>지원금</th></tr></thead><tbody id="sum"></tbody></table>
-<div id="counts" class="note"></div><ul id="warn"></ul>
-<button id="save">엑셀 저장</button><p class="note" id="saveMsg" role="status"></p><p class="note">사진은 원본 파일 그대로 들어가서 촬영 시간과 위치도 남아요. 엑셀에서 다시 저장하면 지워질 수 있으니 받은 파일을 그대로 제출하세요.</p>
-<details id="info" open><summary>보고서 정보</summary>
-<label>작성일<input type="date" id="written"></label><label>작성자<input id="writer" autocomplete="off"></label><label>동호회장<input id="president" autocomplete="off"></label><label>종목<input id="sport"></label><label>동호회명<input id="club"></label></details>
-</aside>
 <section id="mon"><h2 class="tape" style="--t:var(--yel)">월별 다운로드</h2>
 <table><thead><tr><th>월</th><th>제출</th><th>파일</th></tr></thead><tbody id="monRows"></tbody></table><p class="note" id="monMsg" role="status">제출된 활동이 생기면 월별로 나와요.</p></section>
 <section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌 추가 등록</h2>
@@ -198,16 +187,15 @@ function heads() {
     $('a' + a.id + 'i').textContent = placeHint(a);
   });
 }
+let subs = null; // 제출 목록
+let blocked = []; // 보고서를 만들 수 없는 이유
 function drawSum() {
   const { sheets, weeks } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), bad = [], warn = [];
-  $('won').textContent = num(T.won);
-  $('sum').replaceChildren(...[...T.rows.map(r => [r.k + '회', r.n, r.won]), ['비회원', T.g.n, T.g.won]].map(r => el('tr', {}, ...[r[0], r[1] + '명', num(r[2]) + '원'].map(t => el('td', { textContent: t })))));
-  $('counts').textContent = [...T.count].map(([n, c]) => `${n} ${c}회`).join(', ');
   if (weeks > 4) warn.push(`활동한 주가 ${weeks}주예요. 양식이 4회까지라 다섯째 주부터는 4회 시트에 함께 적혀요`);
   if (!S.acts.length) bad.push('활동을 하나 이상 넣어 주세요.');
   if (S.acts.some(a => a.busy)) bad.push('제출된 사진을 불러오는 중이에요.');
   if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
-  if (!S.month || !S.written) bad.push('활동 연월과 작성일을 채워 주세요.');
+  if (!S.month) bad.push('활동 연월을 골라 주세요.');
   if (T.count.size > 75 || T.guests.size > 25 || sheets.some(s => { const m = R.merge(s); return m.members.length > 60 || m.guests.length > 20; })) bad.push('양식에 들어가는 인원수를 넘었어요.');
   sheets.forEach((s, i) => { const n = s.reduce((t, a) => t + a.photos.length, 0); if (n > 2) warn.push(`${i + 1}회 시트: 사진 ${n}장 중 앞의 ${s.length > 1 ? '활동별 1장씩, ' : ''}2장만 들어가요`); });
   S.acts.forEach(a => {
@@ -223,13 +211,14 @@ function drawSum() {
   S.acts.forEach(a => { if (a.date) a.members.forEach(n => { const k = a.date + n; seen.set(k, (seen.get(k) || 0) + 1); if (seen.get(k) === 2) warn.push(`${md(a.date)}: ${n}님이 같은 날 활동 두 건에 들어 있어서 2회로 세요. 같은 활동을 두 명이 올렸다면 한 건을 삭제해 주세요`); }); });
   [...T.count].filter(([, c]) => c > 4).forEach(([n, c]) => warn.push(`${n}: ${c}회 참석. 양식의 지원금 표는 4회까지라 이 사람 금액이 빠져요`));
   if (!S.writer || !S.president) warn.push('작성자나 동호회장 이름이 비어 있어요');
-  $('warn').replaceChildren(...bad.map(t => el('li', { className: 'bad', textContent: t })), ...warn.map(t => el('li', { textContent: t })));
-  $('save').disabled = bad.length > 0;
+  $('warn').replaceChildren(...(S.acts.length ? bad : []).map(t => el('li', { className: 'bad', textContent: t })), ...(S.acts.length ? warn : []).map(t => el('li', { textContent: t })));
+  blocked = bad;
 }
 function soft() { keep(); drawSum(); }
-function draw() { drawRoster(); drawActs(); soft(); }
+function draw() { drawRoster(); drawActs(); soft(); if (subs) drawMonths(); }
 
-for (const k of ['month', 'written', 'writer', 'president', 'sport', 'club']) { $(k).value = S[k]; $(k).addEventListener('input', e => { S[k] = e.target.value.trim(); soft(); if (k === 'month') sync(); }); }
+$('month').value = S.month; $('month').addEventListener('input', e => { S.month = e.target.value; soft(); sync(); });
+Object.assign(S, { sport: '클라이밍', club: '클라이맥스' });
 $('addMember').onsubmit = e => { e.preventDefault(); S.members = [...new Set([...S.members, ...$('newMember').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean)])]; $('newMember').value = ''; draw(); saveRoster(); };
 $('addAct').onclick = () => { newAct({}); draw(); };
 $('drop').onclick = () => $('bulk').click(); pick($('bulk'), f => loadPhotos(f));
@@ -240,24 +229,23 @@ pick($('importFile'), async ([f]) => {
   try {
     const r = await R.readReport(await f.arrayBuffer(), JSZip);
     S.members = [...new Set([...S.members, ...r.members])]; S.places = [...new Set([...S.places, ...r.places])]; saveRoster();
-    for (const k of ['sport', 'club', 'writer', 'president']) if (r[k]) $(k).value = S[k] = r[k];
+    for (const k of ['writer', 'president']) if (r[k] && !S[k]) S[k] = r[k];
     m.textContent = `회원 ${r.members.length}명, 장소 ${r.places.length}곳을 가져왔어요.`; draw();
   } catch (e) { m.textContent = '이 파일은 읽지 못했어요. 동호회 월간 활동 보고 엑셀(.xlsx)인지 확인해 주세요.'; }
 });
 const tpl = (window.CLIMAX || {}).api ? null : fetch('template.json').then(r => { if (!r.ok) throw new Error('양식을 불러오지 못했어요.'); return r.json(); }); if (tpl) tpl.catch(() => {});
 let webTpl = null;
 const dl = window.claude && window.claude.use ? window.claude.use('downloads') : null;
-$('save').onclick = async () => {
-  const msg = $('saveMsg'); $('save').disabled = true; msg.textContent = '만드는 중이에요.';
+async function saveReport() {
   try {
+    S.written = ymd(new Date());
     const data = new Blob([await R.build(S, await (tpl || (webTpl = webTpl || call('template').then(j => JSON.parse(j.data)))), JSZip)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
-    const filename = `월_활동_보고서_${+S.month.slice(5)}월_${S.club.replace(/[\\/:*?"<>|]/g, '')}.xlsx`;
+    const filename = `월_활동_보고서_${+S.month.slice(5)}월_${S.club}.xlsx`;
     if (dl) { const d = await dl; if (!d) throw new Error('이 화면에서는 저장할 수 없어요. 브라우저에서 열어 주세요.'); await d.save({ filename, data }); }
     else { const a = el('a', { href: URL.createObjectURL(data), download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
-    msg.textContent = `${filename} 저장을 시작했어요.`;
-  } catch (e) { msg.textContent = e.code === 'declined' ? '저장을 취소했어요.' : '저장하지 못했어요. ' + (e.code ? '잠시 뒤 다시 눌러 주세요.' : e.message); }
-  drawSum();
-};
+    return `${filename} 저장을 시작했어요. 엑셀에서 다시 저장하면 사진의 촬영 정보가 지워질 수 있으니 받은 파일을 그대로 제출하세요.`;
+  } catch (e) { webTpl = null; return e.code === 'declined' ? '저장을 취소했어요.' : '저장하지 못했어요. ' + (e.code ? '잠시 뒤 다시 눌러 주세요.' : e.message); }
+}
 draw();
 
 // ---- 제출 저장소 ----
@@ -282,7 +270,7 @@ async function getPhoto(id) {
   if (API) return unb64((await call('get', { id })).data);
   const r = await fetch('/_blob/' + id); if (!r.ok) throw 0; return new Uint8Array(await r.arrayBuffer());
 }
-let subs = null, roster = [], canManage = false;
+let roster = [], canManage = false;
 const strs = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 30)).slice(0, 60) : [];
 async function saveRoster() { const db = await DB; if (db && canManage) try { await db.doc('settings/roster').set({ members: S.members }); } catch (e) { $('importMsg').hidden = false; $('importMsg').textContent = '명단을 입력 페이지에 반영하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; } }
 async function fetchPhotos(a) {
@@ -313,11 +301,12 @@ function sync() {
   $('subMsg').textContent = `${S.month ? +S.month.slice(5) + '월' : ''} 제출 ${inMonth.length}건` + (inMonth.length > want.length ? ` (${inMonth.length - want.length}건은 뺐어요)` : '');
   const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].filter(m => m !== S.month).sort().reverse();
   $('subMonths').replaceChildren(...(inMonth.length > want.length ? [el('button', { textContent: '뺀 제출 다시 넣기', onclick: () => { S.skip = S.skip.filter(id => !inMonth.some(x => x.id === id)); sync(); } })] : []), ...months.map(m => el('button', { textContent: `${m.slice(0, 4)}년 ${+m.slice(5)}월 ${subs.filter(x => x.date.slice(0, 7) === m).length}건 보기`, onclick: () => { S.month = $('month').value = m; sync(); } })));
-  drawMonths(); draw(); S.acts.filter(a => a.ids && !a.photos.length && !a.busy && !a.lost).forEach(fetchPhotos);
+  draw(); S.acts.filter(a => a.ids && !a.photos.length && !a.busy && !a.lost).forEach(fetchPhotos);
 }
 
 function drawMonths() {
-  const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].sort().reverse();
+  const extra = [...(S.month && S.acts.length ? [S.month] : []), ...Object.keys(S.saved).filter(m => S.saved[m].length)];
+  const months = [...new Set([...subs.map(x => x.date.slice(0, 7)), ...extra])].sort().reverse();
   $('monRows').replaceChildren(...months.map(m => { const name = `${m.slice(2, 4)}년 ${+m.slice(5)}월`; return el('tr', {},
     el('td', { textContent: name }), el('td', { textContent: subs.filter(x => x.date.slice(0, 7) === m).length + '건' }),
     el('td', {}, el('div', { className: 'row' }, el('button', { className: 'rep', textContent: '보고서 다운', 'aria-label': name + ' 보고서 다운', onclick: () => downMonth(m, name) }), el('button', { className: 'pay', textContent: '송금시트 다운', 'aria-label': name + ' 송금시트 다운', onclick: () => downPay(m, name) })))); }));
@@ -333,8 +322,8 @@ async function openMonth(m, name) {
 }
 async function downMonth(m, name) {
   if (!await openMonth(m, name)) return;
-  if ($('save').disabled) return monSay(`${name} 보고서를 만들 수 없어요. 위쪽 지원금 합계 아래의 안내를 확인해 주세요.`);
-  await $('save').onclick(); monSay($('saveMsg').textContent);
+  if (blocked.length) return monSay(`${name} 보고서를 만들지 못했어요. ${blocked.join(' ')}`);
+  monSay('엑셀을 만드는 중이에요.'); monSay(await saveReport());
 }
 
 // ---- 송금시트와 계좌 ----
@@ -472,7 +461,7 @@ function route() {
   document.querySelectorAll('.adm').forEach(n => n.hidden = !adm); $('send').hidden = adm || (API && want); $('toAdmin').hidden = API ? true : !canManage;
   $('org').hidden = adm;
   document.title = document.querySelector('h1').textContent = adm ? '클라이맥스 관리자' : '클라이맥스';
-  $('lead').textContent = adm ? '제출된 활동을 확인하고 월간보고서를 저장하세요.' : '활동 사진을 올리고 내용을 확인해 주세요.';
+  $('lead').textContent = adm ? '제출된 활동을 확인하고 월별 파일을 받으세요.' : '활동 사진을 올리고 내용을 확인해 주세요.';
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
 $('toForm').onclick = e => { e.preventDefault(); location.hash = ''; };
@@ -484,7 +473,7 @@ function takeSubs(rows) {
 }
 use('user').then(async u => { if (u) { canManage = await u.canEdit(); route(); sync(); } });
 async function enter() {
-  try { const j = await call('list'); canManage = true; try { sessionStorage.setItem('climax-pass', pass); } catch (e) { /* 무시 */ } $('pw').value = ''; for (const k of ['writer', 'president']) if (j[k]) { $(k).value = S[k] = j[k]; $(k).readOnly = true; } route(); takeSubs(j.items); loadAccts(); }
+  try { const j = await call('list'); canManage = true; try { sessionStorage.setItem('climax-pass', pass); } catch (e) { /* 무시 */ } $('pw').value = ''; for (const k of ['writer', 'president']) if (j[k]) S[k] = j[k]; route(); takeSubs(j.items); loadAccts(); }
   catch (e) { pass = ''; $('pwMsg').textContent = e.say || '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
 }
 $('login').onsubmit = e => { e.preventDefault(); pass = $('pw').value; $('pwMsg').textContent = '확인하는 중이에요.'; enter(); };
