@@ -87,9 +87,6 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <form id="login" class="in" hidden style="max-width:420px;padding-block:32px 64px"><label for="pw">관리자 비밀번호</label><input id="pw" type="password" autocomplete="current-password"><button style="margin-top:12px">들어가기</button><p id="pwMsg" class="note" role="status"></p></form>
 <main class="in adm" hidden><div>
 <section><h2 class="tape" style="--t:var(--mint)">제출된 활동</h2><p id="subMsg" role="status">불러오는 중이에요.</p><div class="row" id="subMonths" style="margin-top:8px"></div><p style="margin-top:10px"><a href="#" id="toForm" style="color:inherit">입력 페이지 보기</a></p></section>
-<section><h2 class="tape" style="--t:var(--yel)">회원 명단</h2><div class="row" id="roster"></div>
-<form class="add" id="addMember"><input id="newMember" placeholder="이름" aria-label="추가할 회원 이름" autocomplete="off"><button>추가</button></form>
-<p class="note">활동비 계좌에 등록된 사람이 자동으로 나와요.</p></section>
 <section><h2 class="tape" style="--t:var(--pink)">활동</h2>
 <button class="drop" id="drop"><b>사진을 한꺼번에 넣기</b>촬영일과 위치를 읽어서 날짜와 암장을 자동으로 채워요</button><input type="file" id="bulk" accept="image/jpeg,image/png,.heic,.heif" multiple hidden>
 <p class="note" id="photoMsg" role="status"></p>
@@ -108,11 +105,11 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1455"></script>
-<script src="config.js?v=20261228-1455"></script>
+<script src="report.js?v=20261228-1505"></script>
+<script src="config.js?v=20261228-1505"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1455';
+const VER = '20261228-1505';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -162,11 +159,9 @@ async function loadPhotos(files, act) {
 }
 const pick = (input, fn) => { input.onchange = () => { const f = [...input.files]; input.value = ''; if (f.length) fn(f); }; };
 
-const acctNames = () => (accts || []).map(a => a.name), everyone = () => [...new Set([...acctNames(), ...S.members])].sort((a, b) => a.localeCompare(b, 'ko'));
+const acctNames = () => (accts || []).map(a => a.name), everyone = () => [...new Set([...acctNames(), ...S.acts.flatMap(a => a.members)])].sort((a, b) => a.localeCompare(b, 'ko'));
 function drawRoster() {
   const has = new Set(acctNames()), all = everyone();
-  $('roster').replaceChildren(...all.map(m => has.has(m) ? el('span', { className: 'who ok' }, m) : el('span', { className: 'who' }, m + (accts ? ' · 계좌 없음' : ''), el('button', { textContent: '×', 'aria-label': m + ' 삭제', onclick: () => { S.members = S.members.filter(x => x !== m); S.acts.forEach(a => a.members = a.members.filter(x => x !== m)); draw(); saveRoster(); } }))));
-  if (!all.length) $('roster').append(el('p', { textContent: '아직 회원이 없어요.' }));
   $('names').replaceChildren(...all.map(m => el('option', { value: m })));
   $('places').replaceChildren(...[...new Set([...S.places, ...S.spots.map(p => p.name), ...S.acts.map(a => a.place)])].filter(Boolean).map(p => el('option', { value: p })));
 }
@@ -185,7 +180,7 @@ function drawActs() {
       el('label', { textContent: '참석자' }),
       el('div', { className: 'row' }, ...a.members.map(m => el('span', { className: 'who on' }, m, el('button', { textContent: '×', 'aria-label': m + ' 빼기', onclick: () => { a.members = a.members.filter(x => x !== m); draw(); } })))),
       el('details', { className: 'choose', open: !!a.open, ontoggle: e => { a.open = e.target.open; } }, el('summary', { textContent: '명단에서 고르기' }), el('div', { className: 'row' }, ...everyone().map(m => el('button', { className: 'chip', textContent: m, 'aria-pressed': a.members.includes(m), onclick: () => { a.members = a.members.includes(m) ? a.members.filter(x => x !== m) : [...a.members, m]; draw(); } })))),
-      el('form', { className: 'add', onsubmit: e => { e.preventDefault(); const i = $(id + 'n'), names = i.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); if (!names.length) return; S.members = [...new Set([...S.members, ...names])]; a.members = [...new Set([...a.members, ...names])]; draw(); $(id + 'n').focus(); } }, el('input', { id: id + 'n', list: 'names', placeholder: '참석자 이름 직접 입력', 'aria-label': '참석자 이름 직접 입력', autocomplete: 'off' }), el('button', { textContent: '추가' })),
+      el('form', { className: 'add', onsubmit: e => { e.preventDefault(); const i = $(id + 'n'), names = i.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); if (!names.length) return; a.members = [...new Set([...a.members, ...names])]; draw(); $(id + 'n').focus(); } }, el('input', { id: id + 'n', list: 'names', placeholder: '참석자 이름 직접 입력', 'aria-label': '참석자 이름 직접 입력', autocomplete: 'off' }), el('button', { textContent: '추가' })),
       ...a.guests.map((g, i) => el('div', { className: 'guest' }, el('input', { id: `${id}g${i}`, value: g.name, placeholder: '비회원 이름', 'aria-label': '비회원 이름', oninput: e => { g.name = e.target.value.trim(); soft(); } }), el('input', { id: `${id}e${i}`, value: g.dept, placeholder: '부서', 'aria-label': '비회원 부서', oninput: e => { g.dept = e.target.value.trim(); soft(); } }), el('button', { textContent: '×', 'aria-label': '비회원 빼기', onclick: () => { a.guests.splice(i, 1); draw(); } }))),
       el('button', { className: 'txt', textContent: '+ 비회원 추가', onclick: () => { a.guests.push({ name: '', dept: '' }); draw(); } }),
       el('label', {}, '활동 내용', text));
@@ -236,7 +231,6 @@ function draw() { drawRoster(); drawActs(); soft(); if (subs) drawMonths(); }
 
 $('month').value = S.month; $('month').addEventListener('input', e => { S.month = e.target.value; soft(); sync(); });
 Object.assign(S, { sport: '클라이밍', club: '클라이맥스' });
-$('addMember').onsubmit = e => { e.preventDefault(); S.members = [...new Set([...S.members, ...$('newMember').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean)])]; $('newMember').value = ''; draw(); saveRoster(); };
 $('addAct').onclick = () => { newAct({}); draw(); };
 $('drop').onclick = () => $('bulk').click(); pick($('bulk'), f => loadPhotos(f));
 for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('over', t === 'dragover'); if (t === 'drop') loadPhotos([...e.dataTransfer.files]); });
@@ -282,7 +276,6 @@ async function getPhoto(id) {
 }
 let roster = [], canManage = false;
 const strs = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 30)).slice(0, 60) : [];
-async function saveRoster() { const db = await DB; if (db && canManage) await db.doc('settings/roster').set({ members: S.members }).catch(() => {}); }
 async function fetchPhotos(a) {
   a.busy = true;
   try {
@@ -306,7 +299,6 @@ function sync() {
   const inMonth = subs.filter(x => x.date.slice(0, 7) === S.month), want = inMonth.filter(x => !S.skip.includes(x.id));
   S.acts = S.acts.filter(a => !a.sub || want.some(x => x.id === a.sub));
   for (const x of want) if (!S.acts.some(a => a.sub === x.id)) newAct({ sub: x.id, date: x.date, place: x.place, members: x.members, ids: x.photos });
-  S.members = [...new Set([...S.members, ...want.flatMap(x => x.members)])];
   for (const x of subs) if (x.gps && x.place && !S.spots.some(p => p.name === x.place && p.lat === x.gps.lat)) S.spots.push({ name: x.place, ...x.gps });
   $('subMsg').textContent = `${S.month ? +S.month.slice(5) + '월' : ''} 제출 ${inMonth.length}건` + (inMonth.length > want.length ? ` (${inMonth.length - want.length}건은 뺐어요)` : '');
   const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].filter(m => m !== S.month).sort().reverse();
