@@ -93,7 +93,7 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <datalist id="places"></datalist></section>
 </div>
 <style>
-#mon,#acc{grid-column:1/-1;margin:0}#acc .tape{margin-bottom:16px}#accForm{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:14px;align-items:end;max-width:820px}#accForm .rep{background:var(--ink);color:#fff}@media(max-width:560px){#accForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accForm label:nth-of-type(3),#accForm button{grid-column:1/-1}}#acc table{width:100%;max-width:820px;border-collapse:collapse;margin-top:12px}#acc th{text-align:left;font-size:14px;color:var(--soft);padding:8px 8px 8px 0}#acc td{border-top:1px solid var(--line);padding:6px 8px 6px 0;font-weight:600;overflow-wrap:anywhere}#acc td:last-child{text-align:right}#accFind{max-width:260px}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:900}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover,#accForm .rep:hover{background:var(--wall)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
+#mon,#acc{grid-column:1/-1;margin:0}#acc .tape{margin-bottom:16px}#accForm{display:grid;grid-template-columns:1fr 1fr 2fr auto;gap:14px;align-items:end;max-width:820px}#accForm .rep{background:var(--ink);color:#fff}@media(max-width:560px){#accForm{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}#accForm label:nth-of-type(3),#accForm button{grid-column:1/-1}}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:900}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover,#accForm .rep:hover{background:var(--wall)}#mon .pay{background:var(--yel)}#mon .pay:hover{background:#ffcb00}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
 
 aside table{width:100%;border-collapse:collapse;margin:12px 0}aside td,aside th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600}aside td:first-child,aside th:first-child{text-align:left}aside th{font-size:14px;color:var(--soft)}
 .won{font:400 56px/1 var(--disp);letter-spacing:.01em;margin-top:16px}.won small{font:900 24px/1 "Pretendard Variable",sans-serif;margin-left:6px}
@@ -110,11 +110,11 @@ aside details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}s
 </aside>
 <section id="mon"><h2 class="tape" style="--t:var(--yel)">월별 다운로드</h2>
 <table><thead><tr><th>월</th><th>제출</th><th>파일</th></tr></thead><tbody id="monRows"></tbody></table><p class="note" id="monMsg" role="status">제출된 활동이 생기면 월별로 나와요.</p></section>
-<section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌</h2>
+<section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌 추가 등록</h2>
 <form id="accForm"><label>이름<input id="acName" autocomplete="off" list="names"></label><label>은행<select id="acBank"></select></label><label>계좌번호<input id="acNo" inputmode="numeric" autocomplete="off"></label><button class="rep">저장</button></form>
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
-<div class="row" style="margin:14px 0"><button id="accImport" type="button">활동비 엑셀에서 계좌 가져오기</button><input type="file" id="accFile" accept=".xls,.xlsx" hidden></div>
-<details id="accList"><summary></summary><input id="accFind" placeholder="이름 찾기" aria-label="계좌 목록에서 이름 찾기" autocomplete="off"><table><thead><tr><th>이름</th><th>은행</th><th>계좌번호</th><th></th></tr></thead><tbody id="accRows"></tbody></table></details></section></main>
+<div class="row" id="accFirst" style="margin:14px 0" hidden><button id="accImport" type="button">기존 계좌 한 번에 가져오기 (처음 한 번만)</button><input type="file" id="accFile" accept=".xls,.xlsx" hidden></div>
+</section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="report.js"></script>
 <script src="config.js"></script>
@@ -344,18 +344,8 @@ const PAY = { 1: 10000, 2: 30000, 3: 50000, 4: 50000 }; // 활동비 (횟수별)
 let accts = null;
 const squash = t => String(t).replace(/\s/g, '');
 $('acBank').replaceChildren(el('option', { value: '', textContent: '고르기' }), ...Object.keys(BANKS).map(b => el('option', { value: b, textContent: b })));
-function drawAccts() {
-  if (!accts) return;
-  const q = squash($('accFind').value);
-  $('accList').querySelector('summary').textContent = `저장된 계좌 ${accts.length}명 보기`;
-  $('accRows').replaceChildren(...accts.filter(a => squash(a.name).includes(q)).sort((a, b) => a.name.localeCompare(b.name, 'ko')).map(a => {
-    let sure = false;
-    return el('tr', {}, el('td', { textContent: a.name }), el('td', { textContent: a.bank }), el('td', { textContent: a.no }), el('td', {}, el('button', { textContent: '삭제', 'aria-label': a.name + ' 계좌 삭제', onclick: async e => {
-      if (!sure) { sure = true; e.target.textContent = '정말 삭제'; return; }
-      e.target.disabled = true; await acctCall('dropAccount', { name: a.name }, `${a.name} 계좌를 삭제했어요.`);
-    } })));
-  }));
-}
+// 기존 목록(소속이 적힌 줄)이 들어오면 가져오기 버튼은 사라진다
+function drawAccts() { $('accFirst').hidden = !accts || accts.some(a => a.team); }
 async function acctCall(op, d, done) {
   const m = $('accMsg'); m.textContent = '저장하는 중이에요.';
   try { accts = (await call(op, d)).items; m.textContent = done; drawAccts(); return true; }
@@ -365,7 +355,6 @@ async function loadAccts() {
   if (!API) { $('acc').hidden = true; return; }
   try { accts = (await call('accounts')).items; drawAccts(); } catch (e) { $('accMsg').textContent = '계좌 목록을 불러오지 못했어요. 새로고침해 주세요.'; }
 }
-$('accFind').oninput = drawAccts;
 $('accForm').onsubmit = async e => {
   e.preventDefault();
   const x = { name: $('acName').value.trim(), bank: $('acBank').value, no: $('acNo').value.replace(/\s/g, '') };
@@ -412,7 +401,7 @@ async function downPay(m, name) {
   if (over.length) return monSay(`${name}에 시트에 들어가지 못한 활동이 있어요. 위에서 시트를 먼저 골라 주세요.`);
   if (!T.count.size) return monSay(`${name}에 참여자가 없어요.`);
   const people = [...T.count], miss = people.filter(([n]) => !by.has(squash(n))).map(([n]) => n), many = people.filter(([, c]) => !(c in PAY)).map(([n]) => n);
-  if (miss.length) { $('acName').value = miss[0]; return monSay(`계좌가 없는 사람이 있어서 송금시트를 만들지 않았어요: ${miss.join(', ')}. 아래 활동비 계좌에 추가한 뒤 다시 눌러 주세요.`); }
+  if (miss.length) { $('acName').value = miss[0]; return monSay(`계좌가 없는 사람이 있어서 송금시트를 만들지 않았어요: ${miss.join(', ')}. 아래에서 계좌를 등록한 뒤 다시 눌러 주세요.`); }
   if (many.length) return monSay(`5회 이상은 활동비 금액이 정해져 있지 않아요: ${many.join(', ')}.`);
   const memo = `클맥${m.slice(2, 4)}Y${+m.slice(5)}월활동비`;
   const lines = [['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'], ...people.map(([n, c]) => { const a = by.get(squash(n)); return [BANKS[a.bank], a.no.replace(/-/g, ''), PAY[c], a.name, memo, memo, '']; })];
