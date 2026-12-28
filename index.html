@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<title>클라이맥스</title>
+<meta name="claude:search" content="클라이밍 동호회 활동 제출 양식. 사진을 올리면 촬영일과 위치가 채워지고, 날짜·위치·참여자를 고쳐 제출한다. 관리 화면에서는 제출된 활동을 모아 월간 활동 보고서 엑셀을 만든다. 짙은 청록과 주황 색의 한국어 입력 화면.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2226);--ink:light-dark(#12292d,#eaf4f2);--soft:light-dark(#5b6d70,#a3b8b8);--wall:light-dark(#0f4c4a,#0a3837);--panel:light-dark(#eef3f1,#15323a);--line:light-dark(#c3d0cd,#33525a);--hold:#e8502e;--act:light-dark(#c23a1a,#ff8a68);--on:light-dark(#0f4c4a,#7fd6c8);--onink:light-dark(#fff,#08201f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:26px}h3{font-size:22px}
+.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
+button{border:1px solid var(--line);background:var(--bg);padding:8px 16px;cursor:pointer}
+button:disabled{opacity:.5;cursor:default}
+:focus-visible{outline:3px solid var(--hold);outline-offset:2px}
+label{display:block;font-size:14px;color:var(--soft)}label>input,label>select{color:var(--ink);font-size:16px;margin-top:4px}
+p{margin:0}.row{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--wall);color:#fff;position:relative;overflow:hidden}
+header .in{padding-block:30px 28px;position:relative}
+header h1{font-size:clamp(34px,5vw,50px)}header p{color:#cfe5e0;margin:8px 0 18px;max-width:34em}
+header svg{position:absolute;right:0;top:0;height:100%;width:46%}
+header .row{align-items:end}header label{color:#cfe5e0}header input{display:block;width:170px;color-scheme:light;background:#fff;color:#12292d!important;border:0}
+header button{border-color:#8fbdb5;background:transparent}
+@media(max-width:720px){header svg{opacity:.28;width:80%}}
+</style>
+<header>
+<svg viewBox="0 0 500 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<path d="M150 0 500 0V260H60Z" fill="#16625e"/><path d="M330 0 500 0V260H400Z" fill="#1c7771"/>
+<g fill="#0a3534"><path d="M212 214q22-20 48-6 8 18-16 24-34 4-32-18M284 158q28-14 40 8 0 22-26 18-22-6-14-26M356 98q26-12 44 6 4 22-22 22-30-4-22-28M430 40q22-12 38 6 2 20-22 20-24-4-16-26" transform="translate(7 9)"/></g>
+<g fill="#e8502e"><path d="M212 214q22-20 48-6 8 18-16 24-34 4-32-18M284 158q28-14 40 8 0 22-26 18-22-6-14-26M356 98q26-12 44 6 4 22-22 22-30-4-22-28M430 40q22-12 38 6 2 20-22 20-24-4-16-26"/></g>
+<g fill="#f7c9b8"><circle cx="236" cy="218" r="4"/><circle cx="304" cy="166" r="4"/><circle cx="378" cy="108" r="4"/><circle cx="448" cy="50" r="4"/></g>
+<g fill="#f2f5f0"><path d="M170 96q16-10 28 4-2 16-18 14-14-4-10-18M460 170q20-8 28 8-4 18-22 14-14-6-6-22M250 60q14-8 22 4-2 12-14 12-12-4-8-16"/></g>
+</svg>
+<div class="in"><h1>클라이맥스</h1><p id="lead">활동 사진을 올리고 내용을 확인해 주세요.</p>
+<div class="row adm" hidden><label>활동 연월<input type="month" id="month"></label><button id="importBtn">지난 보고서에서 명단 가져오기</button><input type="file" id="importFile" accept=".xlsx" hidden></div>
+<p id="importMsg" role="status" style="margin:10px 0 0" hidden></p></div>
+</header>
+<style>
+main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding-block:32px 64px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+section{margin-bottom:36px}section>h2{margin-bottom:12px}
+.chip{border-radius:22px;padding:8px 16px}.chip[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
+.who{display:inline-flex;align-items:center;border-radius:22px;background:var(--panel);padding-left:16px}.who button{border:0;background:none;padding:0 14px;color:var(--soft)}
+.add{display:flex;gap:8px;margin-top:10px;max-width:380px}.add button{flex:none}
+.drop{display:block;width:100%;border:2px dashed var(--on);border-radius:12px;background:var(--panel);padding:26px 16px;text-align:center}.drop b{display:block;font-size:18px;color:var(--ink)}.drop.over{border-color:var(--hold)}
+.note{font-size:14px;color:var(--soft);margin-top:8px}
+.act{background:var(--panel);border-radius:14px;padding:18px;margin-top:16px}.act .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.f{display:grid;grid-template-columns:170px minmax(0,1fr) 120px;gap:10px;margin-bottom:12px}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f .place{grid-column:1/-1;order:3}}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ph{position:relative;height:120px}.ph img{height:120px;max-width:200px;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;background:#12292dcc;color:#fff}.ph span{position:absolute;left:4px;bottom:4px;background:#12292dcc;color:#fff;font-size:13px;border-radius:5px;padding:1px 6px}
+.addph{width:120px;height:120px;border-style:dashed}
+.guest{display:flex;gap:8px;margin-top:8px}.guest button{flex:none}.txt{color:var(--act);border:0;background:none;padding:8px 4px}
+.act>label{margin-top:12px}.hint{margin:-4px 0 0}.hint:empty{display:none}
+</style>
+<style>
+#send{max-width:620px;padding-block:28px 64px}#send .g{margin-bottom:22px}#send .g>label,#send .g>h2{font-size:22px;font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;color:var(--ink);display:block;line-height:1.2;margin-bottom:8px}
+#go{width:100%;background:#c23a1a;color:#fff;border:0;font-size:18px;font-weight:600;min-height:56px}#sendMsg:not(:empty){margin-top:12px;font-weight:600}
+#fWho>div{display:flex;gap:8px;margin-bottom:8px}#fWho button{flex:none}#shots:empty{display:none}#shots{margin:12px 0 0}#toAdmin{display:inline-block;margin-top:28px;color:var(--ink)}
+</style>
+<form id="send" class="in" novalidate>
+<div class="g"><h2>사진</h2><button type="button" class="drop" id="shotDrop"><b>사진 올리기</b>원본 사진만 업로드해 주세요</button><input type="file" id="shotFile" accept="image/jpeg,image/png,.heic,.heif" multiple hidden><div class="photos" id="shots"></div><p class="note" id="shotMsg" role="status"></p></div>
+<div class="g"><label for="fDate">날짜</label><input type="date" id="fDate"></div>
+<div class="g"><label for="fPlace">위치</label><input id="fPlace" list="places" autocomplete="off" placeholder="예: 서울숲클라이밍 구로점"></div>
+<div class="g"><h2>참여자</h2><div id="fWho"></div><button type="button" id="fAdd">추가</button><datalist id="names"></datalist></div>
+<button id="go">제출</button><p id="sendMsg" role="status"></p>
+<a id="toAdmin" href="#admin" hidden>관리자 페이지</a>
+</form>
+<form id="login" class="in" hidden style="max-width:420px;padding-block:32px 64px"><label for="pw">관리자 비밀번호</label><input id="pw" type="password" autocomplete="current-password"><button style="margin-top:12px">들어가기</button><p id="pwMsg" class="note" role="status"></p></form>
+<main class="in adm" hidden><div>
+<section><h2>제출된 활동</h2><p id="subMsg" role="status">불러오는 중이에요.</p><div class="row" id="subMonths" style="margin-top:8px"></div><p style="margin-top:10px"><a href="#" id="toForm" style="color:inherit">입력 페이지 보기</a></p></section>
+<section><h2>회원 명단</h2><div class="row" id="roster"></div>
+<form class="add" id="addMember"><input id="newMember" placeholder="이름" aria-label="추가할 회원 이름" autocomplete="off"><button>추가</button></form>
+<p class="note">여기 있는 이름이 입력 페이지에 버튼으로 나와요.</p></section>
+<section><h2>활동</h2>
+<button class="drop" id="drop"><b>사진을 한꺼번에 넣기</b>촬영일과 위치를 읽어서 날짜와 암장을 자동으로 채워요</button><input type="file" id="bulk" accept="image/jpeg,image/png,.heic,.heif" multiple hidden>
+<p class="note" id="photoMsg" role="status"></p>
+<div id="acts"></div><p style="margin-top:14px"><button id="addAct">사진 없이 활동 추가</button></p>
+<datalist id="places"></datalist></section>
+</div>
+<style>
+aside{position:sticky;top:16px}@media(max-width:900px){aside{position:static}}
+aside table{width:100%;border-collapse:collapse;margin:12px 0}aside td,aside th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}aside td:first-child,aside th:first-child{text-align:left}aside th{font-size:14px;color:var(--soft)}
+.won{font:44px/1.1 "Do Hyeon",sans-serif}.won small{font-size:22px}
+#save{width:100%;background:var(--hold);background:#c23a1a;color:#fff;border:0;font-size:18px;font-weight:600;min-height:54px;margin-top:14px}
+#warn{padding-left:18px;margin:12px 0;font-size:15px}#warn li{margin-bottom:6px}#warn .bad{color:var(--act);font-weight:600}
+aside details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}summary{cursor:pointer;padding:8px 0}aside details label{margin-top:10px}
+</style>
+<aside><h2>지원금 합계</h2><div class="won"><span id="won">0</span><small>원</small></div>
+<table><thead><tr><th>구분</th><th>인원</th><th>지원금</th></tr></thead><tbody id="sum"></tbody></table>
+<div id="counts" class="note"></div><ul id="warn"></ul>
+<button id="save">엑셀 저장</button><p class="note" id="saveMsg" role="status"></p><p class="note">사진은 원본 파일 그대로 들어가서 촬영 시간과 위치도 남아요. 엑셀에서 다시 저장하면 지워질 수 있으니 받은 파일을 그대로 제출하세요.</p>
+<details id="info" open><summary>보고서 정보</summary>
+<label>작성일<input type="date" id="written"></label><label>작성자<input id="writer" autocomplete="off"></label><label>동호회장<input id="president" autocomplete="off"></label><label>종목<input id="sport"></label><label>동호회명<input id="club"></label></details>
+</aside></main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
+<script src="report.js"></script>
+<script src="config.js"></script>
+<script>
+{
+const $ = id => document.getElementById(id), KEY = 'climax-report-v1', R = window.Report;
+const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = ymd(new Date());
+const S = { month: today.slice(0, 7), sport: '클라이밍', club: '클라이맥스', writer: '', president: '', members: [], places: [], spots: [], skip: [], acts: [] };
+try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 쓰면 새로 시작 */ }
+S.written = today; S.acts.forEach(a => { a.photos = []; a.busy = a.lost = false; });
+let seq = S.acts.reduce((m, a) => Math.max(m, a.id), 0);
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, acts: S.acts.map(a => ({ ...a, photos: [] })) })); } catch (e) { /* 무시 */ } };
+const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const k in p) k in n && k !== 'list' ? n[k] = p[k] : n.setAttribute(k, p[k]); n.append(...kids); return n; };
+const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, num = n => n.toLocaleString('ko-KR');
+const newAct = o => { const a = { id: ++seq, date: '', place: '', content: '', sheet: 0, members: [], guests: [], photos: [], ...o }; S.acts.push(a); return a; };
+
+// 직접 적은 장소를 사진 좌표와 함께 기억해 다음 달부터 자동으로 채운다
+function learn(a) {
+  const p = a.photos.find(p => p.gps); if (!p || !a.place) return;
+  const hit = R.nearest(p.gps, S.spots); if (hit && hit.name === a.place) return;
+  S.spots = [...S.spots.filter(s => R.nearest(p.gps, [s], 60)?.name !== s.name), { name: a.place, ...p.gps }];
+}
+function placeHint(a) {
+  const p = a.photos.find(p => p.gps); if (!p) return a.photos.length ? '사진에 위치 정보가 없어서 장소를 직접 적어야 해요.' : '';
+  const g = R.nearest(p.gps, S.spots);
+  if (!g) return '처음 보는 위치예요. 장소를 적어 두면 다음부터 자동으로 채워져요.';
+  return a.place && a.place !== g.name ? `사진 위치는 ${g.name} 근처예요.` : `사진 위치로 찾은 장소예요 (약 ${Math.round(g.d / 10) * 10}m).`;
+}
+async function loadPhotos(files, act) {
+  const bad = []; let n = 0;
+  for (const f of files) {
+    const bytes = new Uint8Array(await f.arrayBuffer()), i = R.readPhoto(bytes);
+    if (!i || i.ext === 'heic') { bad.push(i ? `${f.name}: HEIC는 엑셀에서 열리지 않아요. 아이폰 설정 > 카메라 > 포맷을 '높은 호환성'으로 바꾸거나 JPG로 보내 주세요.` : `${f.name}: JPG나 PNG 사진이 아니에요.`); continue; }
+    const p = { ...i, bytes, url: URL.createObjectURL(f) }, gym = i.gps && R.nearest(i.gps, S.spots);
+    const to = act || S.acts.find(a => i.taken && a.date === i.taken && (!gym || !a.place || a.place === gym.name)) || S.acts.find(a => !i.taken && !a.date) || newAct({ date: i.taken });
+    if (!to.date && i.taken) to.date = i.taken;
+    if (!to.place && gym) to.place = gym.name;
+    to.photos.push(p); to.lost = false; n++;
+    if (act && to.place && i.gps) learn(to);
+  }
+  $('photoMsg').textContent = [n ? `사진 ${n}장을 원본 그대로 넣었어요.` : '', ...bad].filter(Boolean).join(' ');
+  draw();
+}
+const pick = (input, fn) => { input.onchange = () => { const f = [...input.files]; input.value = ''; if (f.length) fn(f); }; };
+
+function drawRoster() {
+  $('roster').replaceChildren(...S.members.map(m => el('span', { className: 'who' }, m, el('button', { textContent: '×', 'aria-label': m + ' 삭제', onclick: () => { S.members = S.members.filter(x => x !== m); S.acts.forEach(a => a.members = a.members.filter(x => x !== m)); draw(); saveRoster(); } }))));
+  if (!S.members.length) $('roster').append(el('p', { textContent: '아직 회원이 없어요. 지난 보고서를 불러오면 한 번에 채워져요.' }));
+  $('places').replaceChildren(...[...new Set([...S.places, ...S.spots.map(p => p.name), ...S.acts.map(a => a.place)])].filter(Boolean).map(p => el('option', { value: p })));
+}
+function drawActs() {
+  $('acts').replaceChildren(...[...S.acts].sort((a, b) => (a.date || '9999').localeCompare(b.date || '9999')).map(a => {
+    const id = 'a' + a.id, file = el('input', { type: 'file', accept: 'image/jpeg,image/png,.heic,.heif', multiple: true, hidden: true });
+    pick(file, f => loadPhotos(f, a));
+    const text = el('input', { id: id + 't', value: a.content, placeholder: R.autoText(a.place) || '장소를 적으면 자동으로 채워져요', oninput: e => { a.content = e.target.value; soft(); } });
+    return el('article', { className: 'act' },
+      el('div', { className: 'top' }, el('h3', { id: id + 'h' }), el('button', { textContent: '삭제', 'aria-label': (a.date || '') + ' 활동 삭제', onclick: () => { S.acts = S.acts.filter(x => x !== a); if (a.sub) S.skip.push(a.sub); draw(); sync(); } })),
+      el('div', { className: 'photos' }, ...a.photos.map((p, i) => el('div', { className: 'ph' }, el('img', { src: p.url, alt: '활동 사진 ' + (i + 1) }), el('span', { textContent: p.taken ? `${md(p.taken)} ${p.time}${p.gps ? ' · 위치' : ''}` : '촬영정보 없음' }), el('button', { textContent: '×', 'aria-label': '사진 빼기', onclick: () => { URL.revokeObjectURL(p.url); a.photos.splice(i, 1); draw(); } }))), el('button', { className: 'addph', textContent: '사진 추가', onclick: () => file.click() }), file),
+      el('div', { className: 'f' },
+        el('label', {}, '날짜', el('input', { type: 'date', id: id + 'd', value: a.date, onchange: e => { a.date = e.target.value; heads(); soft(); } })),
+        el('label', { className: 'place' }, '장소', el('input', { id: id + 'p', value: a.place, list: 'places', autocomplete: 'off', placeholder: '직접 입력, 예: 서울숲클라이밍 구로점', oninput: e => { a.place = e.target.value.trim(); text.placeholder = R.autoText(a.place); soft(); }, onchange: () => { learn(a); heads(); } })),
+        el('label', {}, '시트', el('select', { id: id + 's', onchange: e => { a.sheet = +e.target.value; draw(); } }, ...['자동', '1회', '2회', '3회', '4회'].map((t, i) => el('option', { value: i, textContent: t, selected: i === a.sheet }))))),
+      el('p', { className: 'note hint', id: id + 'i' }),
+      el('label', { textContent: '참석자' }),
+      el('div', { className: 'row' }, ...S.members.map(m => el('button', { className: 'chip', textContent: m, 'aria-pressed': a.members.includes(m), onclick: e => { const on = !a.members.includes(m); a.members = on ? [...a.members, m] : a.members.filter(x => x !== m); e.target.setAttribute('aria-pressed', on); soft(); } }))),
+      el('form', { className: 'add', onsubmit: e => { e.preventDefault(); const i = $(id + 'n'), names = i.value.split(/[,\n]/).map(s => s.trim()).filter(Boolean); if (!names.length) return; S.members = [...new Set([...S.members, ...names])]; a.members = [...new Set([...a.members, ...names])]; draw(); $(id + 'n').focus(); } }, el('input', { id: id + 'n', placeholder: '참석자 이름 직접 입력', 'aria-label': '참석자 이름 직접 입력', autocomplete: 'off' }), el('button', { textContent: '추가' })),
+      ...a.guests.map((g, i) => el('div', { className: 'guest' }, el('input', { id: `${id}g${i}`, value: g.name, placeholder: '비회원 이름', 'aria-label': '비회원 이름', oninput: e => { g.name = e.target.value.trim(); soft(); } }), el('input', { id: `${id}e${i}`, value: g.dept, placeholder: '부서', 'aria-label': '비회원 부서', oninput: e => { g.dept = e.target.value.trim(); soft(); } }), el('button', { textContent: '×', 'aria-label': '비회원 빼기', onclick: () => { a.guests.splice(i, 1); draw(); } }))),
+      el('button', { className: 'txt', textContent: '+ 비회원 추가', onclick: () => { a.guests.push({ name: '', dept: '' }); draw(); } }),
+      el('label', {}, '활동 내용', text));
+  }));
+  heads();
+}
+// 입력 중인 칸을 다시 그리지 않고 제목과 안내만 바꾼다
+function heads() {
+  const { sheets } = R.assign(S.acts);
+  S.acts.forEach(a => {
+    if (!$('a' + a.id + 'h')) return; // 사진을 읽는 중이라 아직 그려지지 않은 활동
+    const i = sheets.findIndex(s => s.includes(a));
+    $('a' + a.id + 'h').textContent = (a.date ? md(a.date) + ' 활동' : '날짜 없는 활동') + ' · ' + (i < 0 ? '시트 자리 없음' : `${i + 1}회 시트` + (sheets[i].length > 1 ? '에 함께' : ''));
+    $('a' + a.id + 'i').textContent = placeHint(a);
+  });
+}
+function drawSum() {
+  const { sheets, over } = R.assign(S.acts), T = R.tally(sheets.map(R.merge)), bad = [], warn = [];
+  $('won').textContent = num(T.won);
+  $('sum').replaceChildren(...[...T.rows.map(r => [r.k + '회', r.n, r.won]), ['비회원', T.g.n, T.g.won]].map(r => el('tr', {}, ...[r[0], r[1] + '명', num(r[2]) + '원'].map(t => el('td', { textContent: t })))));
+  $('counts').textContent = [...T.count].map(([n, c]) => `${n} ${c}회`).join(', ');
+  if (over.length) bad.push(`양식은 4회까지라 ${over.map(a => a.date ? md(a.date) : '날짜 없는').join(', ')} 활동이 들어갈 자리가 없어요. 함께 넣을 시트를 골라 주세요.`);
+  if (!S.acts.length) bad.push('활동을 하나 이상 넣어 주세요.');
+  if (S.acts.some(a => a.busy)) bad.push('제출된 사진을 불러오는 중이에요.');
+  if (S.acts.some(a => a.lost)) bad.push('불러오지 못한 제출 사진이 있어요. 새로고침하거나 그 활동에 사진을 직접 추가해 주세요.');
+  if (!S.month || !S.written) bad.push('활동 연월과 작성일을 채워 주세요.');
+  if (T.count.size > 75 || T.guests.size > 25 || sheets.some(s => { const m = R.merge(s); return m.members.length > 60 || m.guests.length > 20; })) bad.push('양식에 들어가는 인원수를 넘었어요.');
+  S.acts.forEach(a => {
+    const n = a.date ? md(a.date) : '날짜 없는 활동', miss = [!a.date && '날짜', !a.place && '장소', !a.members.length && '참석자', !a.photos.length && '사진'].filter(Boolean);
+    if (miss.length) warn.push(`${n}: ${miss.join(', ')} 없음`);
+    if (a.date && S.month && a.date.slice(0, 7) !== S.month) warn.push(`${n}: 활동 연월(${+S.month.slice(5)}월)과 다른 달이에요`);
+    if (a.photos.some(p => p.taken && a.date && p.taken !== a.date)) warn.push(`${n}: 촬영일이 다른 사진이 있어요`);
+    if (a.photos.some(p => !p.taken)) warn.push(`${n}: 촬영 시간이 없는 사진이 있어요. 메신저로 받은 압축본일 수 있으니 원본을 올려 주세요`);
+    if (a.photos.some(p => p.taken && !p.gps)) warn.push(`${n}: 위치 정보가 없는 사진이 있어요`);
+    if (a.guests.some(g => g.name && !g.dept)) warn.push(`${n}: 비회원 부서 없음`);
+  });
+  [...T.count].filter(([, c]) => c > 4).forEach(([n, c]) => warn.push(`${n}: ${c}회 참석. 양식의 지원금 표는 4회까지라 이 사람 금액이 빠져요`));
+  if (!S.writer || !S.president) warn.push('작성자나 동호회장 이름이 비어 있어요');
+  $('warn').replaceChildren(...bad.map(t => el('li', { className: 'bad', textContent: t })), ...warn.map(t => el('li', { textContent: t })));
+  $('save').disabled = bad.length > 0;
+}
+function soft() { keep(); drawSum(); }
+function draw() { drawRoster(); drawActs(); soft(); }
+
+for (const k of ['month', 'written', 'writer', 'president', 'sport', 'club']) { $(k).value = S[k]; $(k).addEventListener('input', e => { S[k] = e.target.value.trim(); soft(); if (k === 'month') sync(); }); }
+$('addMember').onsubmit = e => { e.preventDefault(); S.members = [...new Set([...S.members, ...$('newMember').value.split(/[,\n]/).map(s => s.trim()).filter(Boolean)])]; $('newMember').value = ''; draw(); saveRoster(); };
+$('addAct').onclick = () => { newAct({}); draw(); };
+$('drop').onclick = () => $('bulk').click(); pick($('bulk'), f => loadPhotos(f));
+for (const t of ['dragover', 'dragleave', 'drop']) $('drop').addEventListener(t, e => { e.preventDefault(); $('drop').classList.toggle('over', t === 'dragover'); if (t === 'drop') loadPhotos([...e.dataTransfer.files]); });
+$('importBtn').onclick = () => $('importFile').click();
+pick($('importFile'), async ([f]) => {
+  const m = $('importMsg'); m.hidden = false;
+  try {
+    const r = await R.readReport(await f.arrayBuffer(), JSZip);
+    S.members = [...new Set([...S.members, ...r.members])]; S.places = [...new Set([...S.places, ...r.places])]; saveRoster();
+    for (const k of ['sport', 'club', 'writer', 'president']) if (r[k]) $(k).value = S[k] = r[k];
+    m.textContent = `회원 ${r.members.length}명, 장소 ${r.places.length}곳을 가져왔어요.`; draw();
+  } catch (e) { m.textContent = '이 파일은 읽지 못했어요. 동호회 월간 활동 보고 엑셀(.xlsx)인지 확인해 주세요.'; }
+});
+const tpl = (window.CLIMAX || {}).api ? null : fetch('template.json').then(r => { if (!r.ok) throw new Error('양식을 불러오지 못했어요.'); return r.json(); }); if (tpl) tpl.catch(() => {});
+let webTpl = null;
+const dl = window.claude && window.claude.use ? window.claude.use('downloads') : null;
+$('save').onclick = async () => {
+  const msg = $('saveMsg'); $('save').disabled = true; msg.textContent = '만드는 중이에요.';
+  try {
+    const data = new Blob([await R.build(S, await (tpl || (webTpl = webTpl || call('template').then(j => JSON.parse(j.data)))), JSZip)], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+    const filename = `월_활동_보고서_${+S.month.slice(5)}월_${S.club.replace(/[\\/:*?"<>|]/g, '')}.xlsx`;
+    if (dl) { const d = await dl; if (!d) throw new Error('이 화면에서는 저장할 수 없어요. 브라우저에서 열어 주세요.'); await d.save({ filename, data }); }
+    else { const a = el('a', { href: URL.createObjectURL(data), download: filename }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 6e4); }
+    msg.textContent = `${filename} 저장을 시작했어요.`;
+  } catch (e) { msg.textContent = e.code === 'declined' ? '저장을 취소했어요.' : '저장하지 못했어요. ' + (e.code ? '잠시 뒤 다시 눌러 주세요.' : e.message); }
+  drawSum();
+};
+draw();
+
+// ---- 제출 저장소 ----
+const use = n => window.claude && window.claude.use ? window.claude.use(n).catch(() => null) : Promise.resolve(null);
+// config.js에 구글 Apps Script 주소가 있으면 그쪽에, 없으면 이 아티팩트의 저장소에 저장한다
+const API = (window.CLIMAX || {}).api || '', LINK = new URLSearchParams(location.search).get('k') || '';
+let pass = ''; try { pass = API && sessionStorage.getItem('climax-pass') || ''; } catch (e) { /* 무시 */ }
+async function call(op, d = {}) {
+  const r = await fetch(API, { method: 'POST', body: JSON.stringify({ op, link: LINK, pass, ...d }) }), j = await r.json();
+  if (!j.ok) throw { code: j.error, say: j.say }; return j;
+}
+const b64 = bytes => { let t = ''; for (let i = 0; i < bytes.length; i += 32768) t += String.fromCharCode(...bytes.subarray(i, i + 32768)); return btoa(t); };
+const unb64 = t => Uint8Array.from(atob(t), c => c.charCodeAt(0));
+const DB = API ? Promise.resolve(null) : use('db'), ASSETS = API ? Promise.resolve(null) : use('assets');
+async function putPhoto(p) {
+  if (API) return call('photo', { data: b64(p.bytes) });
+  const a = await ASSETS; if (!a) throw { say: '이 화면에서는 제출할 권한이 없어요. 관리자에게 알려 주세요.' };
+  const r = await a.upload(new Blob([p.bytes], { type: 'image/' + p.ext })); return { id: r.id, size: r.sizeBytes };
+}
+const putSub = async x => API ? call('submit', { item: x }) : (await DB).collection('submissions').add(x);
+async function getPhoto(id) {
+  if (API) return unb64((await call('get', { id })).data);
+  const r = await fetch('/_blob/' + id); if (!r.ok) throw 0; return new Uint8Array(await r.arrayBuffer());
+}
+let subs = null, roster = [], canManage = false;
+const strs = v => Array.isArray(v) ? v.filter(x => typeof x === 'string' && x.trim()).map(x => x.trim().slice(0, 30)).slice(0, 60) : [];
+async function saveRoster() { const db = await DB; if (db && canManage) try { await db.doc('settings/roster').set({ members: S.members }); } catch (e) { $('importMsg').hidden = false; $('importMsg').textContent = '명단을 입력 페이지에 반영하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; } }
+async function fetchPhotos(a) {
+  a.busy = true;
+  try {
+    for (const id of a.ids) {
+      const bytes = await getPhoto(id), i = R.readPhoto(bytes); if (!i || i.ext === 'heic') throw 0;
+      a.photos.push({ ...i, bytes, url: URL.createObjectURL(new Blob([bytes], { type: 'image/' + i.ext })) });
+    }
+  } catch (e) { a.lost = true; }
+  a.busy = false; draw();
+}
+// 고른 달의 제출만 활동 목록에 맞춘다. 이미 들어온 활동은 관리자가 고친 내용을 유지한다.
+function sync() {
+  if (!subs || !canManage) return;
+  const inMonth = subs.filter(x => x.date.slice(0, 7) === S.month), want = inMonth.filter(x => !S.skip.includes(x.id));
+  S.acts = S.acts.filter(a => !a.sub || want.some(x => x.id === a.sub));
+  for (const x of want) if (!S.acts.some(a => a.sub === x.id)) newAct({ sub: x.id, date: x.date, place: x.place, members: x.members, ids: x.photos });
+  S.members = [...new Set([...S.members, ...want.flatMap(x => x.members)])];
+  for (const x of subs) if (x.gps && x.place && !S.spots.some(p => p.name === x.place && p.lat === x.gps.lat)) S.spots.push({ name: x.place, ...x.gps });
+  $('subMsg').textContent = `${S.month ? +S.month.slice(5) + '월' : ''} 제출 ${inMonth.length}건` + (inMonth.length > want.length ? ` (${inMonth.length - want.length}건은 뺐어요)` : '');
+  const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].filter(m => m !== S.month).sort().reverse();
+  $('subMonths').replaceChildren(...(inMonth.length > want.length ? [el('button', { textContent: '뺀 제출 다시 넣기', onclick: () => { S.skip = S.skip.filter(id => !inMonth.some(x => x.id === id)); sync(); } })] : []), ...months.map(m => el('button', { textContent: `${m.slice(0, 4)}년 ${+m.slice(5)}월 ${subs.filter(x => x.date.slice(0, 7) === m).length}건 보기`, onclick: () => { S.month = $('month').value = m; sync(); } })));
+  draw(); S.acts.filter(a => a.ids && !a.photos.length && !a.busy && !a.lost).forEach(fetchPhotos);
+}
+
+// ---- 입력 페이지 ----
+const F = { photos: [], who: [''], autoDate: '', autoPlace: '' };
+function drawForm() {
+  $('shots').replaceChildren(...F.photos.map((p, i) => el('div', { className: 'ph' }, el('img', { src: p.url, alt: '올릴 사진 ' + (i + 1) }), el('button', { type: 'button', textContent: '×', 'aria-label': '사진 빼기', onclick: () => { URL.revokeObjectURL(p.url); F.photos.splice(i, 1); drawForm(); } }))));
+}
+function drawWho(focus) {
+  $('fWho').replaceChildren(...F.who.map((v, i) => el('div', {}, el('input', { id: 'fw' + i, value: v, list: 'names', autocomplete: 'off', placeholder: '이름', 'aria-label': `참여자 ${i + 1}`, oninput: e => { F.who[i] = e.target.value; }, onkeydown: e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addWho(); } } }), ...(F.who.length > 1 ? [el('button', { type: 'button', textContent: '×', 'aria-label': `참여자 ${i + 1} 빼기`, onclick: () => { F.who.splice(i, 1); drawWho(); } })] : []))));
+  $('names').replaceChildren(...[...new Set([...roster, ...S.members])].map(m => el('option', { value: m })));
+  if (focus) $('fw' + (F.who.length - 1)).focus();
+}
+const addWho = () => { F.who.push(''); drawWho(true); };
+async function addShots(files) {
+  const say = [];
+  for (const f of files) {
+    const bytes = new Uint8Array(await f.arrayBuffer()), i = R.readPhoto(bytes);
+    if (!i || i.ext === 'heic') { say.push(i ? `${f.name}은 HEIC라서 쓸 수 없어요. JPG로 올려 주세요.` : `${f.name}은 JPG나 PNG 사진이 아니에요.`); continue; }
+    if (!i.taken) { say.push(`${f.name}은 원본이 아니라서 올릴 수 없어요. 카메라로 찍은 원본 사진을 골라 주세요. 캡처한 사진이나 메신저로 받은 압축 사진은 안 돼요.`); continue; }
+    if (f.size > 32 * 1048576) { say.push(`${f.name}은 32MB를 넘어요.`); continue; }
+    F.photos.push({ ...i, bytes, url: URL.createObjectURL(f) });
+  }
+  const d = F.photos.find(p => p.taken), g = F.photos.find(p => p.gps), gym = g && R.nearest(g.gps, S.spots);
+  // 직접 고친 값은 덮어쓰지 않는다
+  if (d && $('fDate').value === F.autoDate) $('fDate').value = F.autoDate = d.taken;
+  if (gym && $('fPlace').value === F.autoPlace) $('fPlace').value = F.autoPlace = gym.name;
+  if (F.photos.length) {
+    say.push(!gym ? '날짜는 채웠어요. 위치는 찾지 못했으니 직접 입력해 주세요.' : '날짜와 위치를 채웠어요. 다르면 고쳐 주세요.');
+    if (new Set(F.photos.map(p => p.taken).filter(Boolean)).size > 1) say.push('날짜가 다른 사진이 섞여 있어요. 활동마다 따로 제출해 주세요.');
+  }
+  $('shotMsg').textContent = say.join(' '); $('sendMsg').textContent = ''; drawForm();
+}
+$('shotDrop').onclick = () => $('shotFile').click(); pick($('shotFile'), addShots);
+for (const t of ['dragover', 'dragleave', 'drop']) $('shotDrop').addEventListener(t, e => { e.preventDefault(); $('shotDrop').classList.toggle('over', t === 'dragover'); if (t === 'drop') addShots([...e.dataTransfer.files]); });
+$('fAdd').onclick = addWho;
+$('send').onsubmit = async e => {
+  e.preventDefault();
+  const msg = $('sendMsg'), date = $('fDate').value, place = $('fPlace').value.trim().slice(0, 80), who = [...new Set(strs(F.who))];
+  const miss = [!F.photos.length && '사진', !date && '날짜', !place && '위치', !who.length && '참여자'].filter(Boolean);
+  if (miss.length) { msg.textContent = `${miss.join(', ')}을(를) 채워 주세요.`; return; }
+  $('go').disabled = true; msg.textContent = '제출하는 중이에요.';
+  const done = [];
+  try {
+    for (const p of F.photos) {
+      msg.textContent = `사진 올리는 중 (${done.length + 1}/${F.photos.length})`;
+      const r = await putPhoto(p); done.push(r.id);
+      if (r.size !== p.bytes.length) throw { say: '사진이 원본 그대로 올라가지 않아서 멈췄어요. 관리자에게 알려 주세요.' };
+    }
+    const g = F.photos.find(p => p.gps);
+    await putSub({ date, place, members: who, photos: done, gps: g ? g.gps : null, at: new Date().toISOString() });
+    F.photos.forEach(p => URL.revokeObjectURL(p.url)); Object.assign(F, { photos: [], who: [''], autoDate: '', autoPlace: '' });
+    $('fDate').value = $('fPlace').value = $('shotMsg').textContent = ''; msg.textContent = `${md(date)} 활동을 제출했어요. 다른 활동도 이어서 올릴 수 있어요.`; drawForm(); drawWho();
+  } catch (err) {
+    const a = await ASSETS; if (a) for (const id of done) a.delete(id).catch(() => {});
+    msg.textContent = err.say || (err.code === 'quota_or_state' || err.code === 'quota_exceeded' ? '저장 공간이 가득 찼어요. 관리자에게 알려 주세요.' : '제출하지 못했어요. 입력한 내용은 그대로 있으니 잠시 뒤 다시 눌러 주세요.');
+  }
+  $('go').disabled = false;
+};
+
+function route() {
+  const want = location.hash === '#admin', adm = canManage && want;
+  $('login').hidden = !(API && want && !adm);
+  document.querySelectorAll('.adm').forEach(n => n.hidden = !adm); $('send').hidden = adm || (API && want); $('toAdmin').hidden = API ? true : !canManage;
+  document.title = document.querySelector('h1').textContent = adm ? '클라이맥스 관리자' : '클라이맥스';
+  $('lead').textContent = adm ? '제출된 활동을 확인하고 월간보고서를 저장하세요.' : '활동 사진을 올리고 내용을 확인해 주세요.';
+}
+addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
+$('toForm').onclick = e => { e.preventDefault(); location.hash = ''; };
+drawForm(); drawWho(); route();
+function takeSubs(rows) {
+  subs = rows.filter(x => /^\d{4}-\d\d-\d\d$/.test(x.date)).map(x => ({ id: x.id, date: x.date, place: typeof x.place === 'string' ? x.place : '', members: strs(x.members), photos: (Array.isArray(x.photos) ? x.photos : []).filter(p => /^[\w-]{8,64}$/.test(p)), gps: x.gps && Number.isFinite(x.gps.lat) && Number.isFinite(x.gps.lng) ? { lat: x.gps.lat, lng: x.gps.lng } : null }));
+  for (const x of subs) if (x.gps && x.place && !S.spots.some(p => p.name === x.place && p.lat === x.gps.lat)) S.spots.push({ name: x.place, ...x.gps });
+  sync();
+}
+use('user').then(async u => { if (u) { canManage = await u.canEdit(); route(); sync(); } });
+async function enter() {
+  try { const j = await call('list'); canManage = true; try { sessionStorage.setItem('climax-pass', pass); } catch (e) { /* 무시 */ } $('pw').value = ''; route(); takeSubs(j.items); }
+  catch (e) { pass = ''; $('pwMsg').textContent = e.say || '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
+}
+$('login').onsubmit = e => { e.preventDefault(); pass = $('pw').value; $('pwMsg').textContent = '확인하는 중이에요.'; enter(); };
+if (API && pass) enter();
+if (API) call('spots').then(j => { for (const x of j.items) if (!S.spots.some(p => p.name === x.name && p.lat === x.lat)) S.spots.push(x); }).catch(e => { if (e.say) $('sendMsg').textContent = e.say; });
+DB.then(db => {
+  if (API) return;
+  if (!db) { $('subMsg').textContent = '제출 내용을 불러올 수 없는 화면이에요. 아래에서 직접 넣을 수 있어요.'; return; }
+  const slow = setTimeout(() => { if (!subs) $('subMsg').textContent = '제출 내용을 아직 불러오지 못했어요.'; }, 1e4);
+  db.collection('submissions').onSnapshot(q => {
+    clearTimeout(slow);
+    if (q.metadata.fromCache && q.empty) return;
+    takeSubs(q.docs.map(d => ({ id: d.id, ...d.data() })));
+  }, () => { clearTimeout(slow); $('subMsg').textContent = '제출 내용을 불러오지 못했어요. 새로고침해 주세요.'; });
+  db.doc('settings/roster').onSnapshot(d => { if (d.exists) { roster = strs(d.data().members); if (!$('fWho').contains(document.activeElement)) drawWho(); } }, () => {});
+});
+}
+</script></body></html>
