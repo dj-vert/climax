@@ -102,12 +102,19 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <section id="acc"><h2 class="tape" style="--t:var(--mint)">활동비 계좌 추가 등록</h2>
 <form id="accForm"><label>이름<input id="acName" autocomplete="off" list="names"></label><label>은행<select id="acBank"></select></label><label>계좌번호<input id="acNo" inputmode="numeric" autocomplete="off"></label><button class="rep">저장</button></form>
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
-<div class="row" id="accFirst" style="margin:14px 0" hidden><button id="accImport" type="button">기존 계좌 한 번에 가져오기 (처음 한 번만)</button><input type="file" id="accFile" accept=".xls,.xlsx" hidden></div>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js"></script>
-<script src="config.js"></script>
+<script src="report.js?v=20261228-1430"></script>
+<script src="config.js?v=20261228-1430"></script>
 <script>
+// 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
+const VER = '20261228-1430';
+fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
+  const v = (t.match(/const VER = '([^']+)'/) || [])[1];
+  if (!v || v === VER) return;
+  try { if (sessionStorage.getItem('climax-ver') === v) return; sessionStorage.setItem('climax-ver', v); } catch (e) { return; }
+  location.reload();
+}).catch(() => {});
 {
 const $ = id => document.getElementById(id), KEY = 'climax-report-v1', R = window.Report;
 const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = ymd(new Date());
@@ -332,16 +339,14 @@ const PAY = { 1: 10000, 2: 30000, 3: 50000, 4: 50000 }; // 활동비 (횟수별)
 let accts = null;
 const squash = t => String(t).replace(/\s/g, '');
 $('acBank').replaceChildren(el('option', { value: '', textContent: '고르기' }), ...Object.keys(BANKS).map(b => el('option', { value: b, textContent: b })));
-// 기존 목록(소속이 적힌 줄)이 들어오면 가져오기 버튼은 사라진다
-function drawAccts() { $('accFirst').hidden = !accts || accts.some(a => a.team); }
 async function acctCall(op, d, done) {
   const m = $('accMsg'); m.textContent = '저장하는 중이에요.';
-  try { accts = (await call(op, d)).items; m.textContent = done; drawAccts(); return true; }
+  try { accts = (await call(op, d)).items; m.textContent = done; return true; }
   catch (e) { m.textContent = e.say || '저장하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; return false; }
 }
 async function loadAccts() {
   if (!API) { $('acc').hidden = true; return; }
-  try { accts = (await call('accounts')).items; drawAccts(); } catch (e) { $('accMsg').textContent = '계좌 목록을 불러오지 못했어요. 새로고침해 주세요.'; }
+  try { accts = (await call('accounts')).items; } catch (e) { $('accMsg').textContent = '계좌 목록을 불러오지 못했어요. 새로고침해 주세요.'; }
 }
 $('accForm').onsubmit = async e => {
   e.preventDefault();
@@ -350,31 +355,6 @@ $('accForm').onsubmit = async e => {
   const had = accts && accts.some(a => a.name === x.name);
   if (await acctCall('saveAccounts', { items: [x] }, `${x.name} 계좌를 ${had ? '바꿨어요' : '추가했어요'}.`)) { $('acName').value = $('acNo').value = $('acBank').value = ''; $('acName').focus(); }
 };
-// 내 컴퓨터의 활동비 엑셀에서 이름·은행·계좌 열을 찾아 읽는다
-const loadXlsx = () => window.XLSX ? Promise.resolve() : new Promise((ok, no) => document.head.append(el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', integrity: 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw', crossOrigin: 'anonymous', onload: ok, onerror: no })));
-$('accImport').onclick = () => $('accFile').click();
-pick($('accFile'), async ([f]) => {
-  const m = $('accMsg'); m.textContent = '파일을 읽는 중이에요.';
-  try {
-    await loadXlsx();
-    const wb = XLSX.read(new Uint8Array(await f.arrayBuffer()), { type: 'array' }), found = new Map(), odd = [], twice = [];
-    for (const n of wb.SheetNames) {
-      const rows = XLSX.utils.sheet_to_json(wb.Sheets[n], { header: 1, raw: true, defval: '' });
-      const h = rows.findIndex(r => ['이름', '은행', '계좌'].every(k => r.some(c => squash(c).startsWith(k)))); if (h < 0) continue;
-      const at = k => rows[h].findIndex(c => squash(c).startsWith(k)), [ni, bi, ci, ti] = ['이름', '은행', '계좌', '소속'].map(at);
-      for (const r of rows.slice(h + 1)) {
-        const x = { name: String(r[ni]).trim(), bank: String(r[bi]).trim(), no: String(r[ci]).replace(/\s/g, ''), team: ti < 0 ? '' : String(r[ti]).trim() };
-        if (!x.name) continue;
-        if (!(x.bank in BANKS) || !/^[0-9-]{8,24}$/.test(x.no)) { odd.push(x.name); continue; }
-        if (found.has(x.name)) { twice.push(x.name); continue; }
-        found.set(x.name, x);
-      }
-      break;
-    }
-    if (!found.size) throw { say: '이름, 은행, 계좌 열이 있는 시트를 찾지 못했어요.' };
-    await acctCall('saveAccounts', { items: [...found.values()] }, `${found.size}명 계좌를 저장했어요.` + (twice.length ? ` 이름이 겹쳐서 첫 줄만 넣은 사람: ${twice.join(', ')}.` : '') + (odd.length ? ` 은행이나 계좌번호를 확인할 사람: ${odd.join(', ')}.` : ''));
-  } catch (e) { m.textContent = e.say || '파일을 읽지 못했어요. 활동비 엑셀(.xls, .xlsx)인지 확인해 주세요.'; }
-});
 // 은행 업로드용 CSV는 한글 엑셀과 같은 CP949로 만든다
 let uhc = null;
 function cp949(text) {
