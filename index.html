@@ -1,42 +1,50 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <title>클라이맥스</title>
-<meta name="claude:search" content="클라이밍 동호회 활동 제출 양식. 사진을 올리면 촬영일과 위치가 채워지고, 날짜·위치·참여자를 고쳐 제출한다. 관리 화면에서는 제출된 활동을 모아 월간 활동 보고서 엑셀을 만든다. 짙은 청록과 주황 색의 한국어 입력 화면.">
+<meta name="claude:search" content="클라이밍 동호회 활동 제출 양식. 사진을 올리면 촬영일과 위치가 채워지고, 날짜·위치·참여자를 고쳐 제출한다. 관리 화면에서는 제출된 활동을 모아 월간 활동 보고서 엑셀을 만든다. 파란 암벽과 색 테이프 모양의 한국어 입력 화면.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link href="https://fonts.googleapis.com/css2?family=Do+Hyeon&family=IBM+Plex+Sans+KR:wght@400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gasoek+One&display=swap" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
+<meta name="theme-color" content="#1b36f5">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0d2226);--ink:light-dark(#12292d,#eaf4f2);--soft:light-dark(#5b6d70,#a3b8b8);--wall:light-dark(#0f4c4a,#0a3837);--panel:light-dark(#eef3f1,#15323a);--line:light-dark(#c3d0cd,#33525a);--hold:#e8502e;--act:light-dark(#c23a1a,#ff8a68);--on:light-dark(#0f4c4a,#7fd6c8);--onink:light-dark(#fff,#08201f)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:light;--bg:#fff;--ink:#0c1240;--soft:#5a6082;--wall:#1b36f5;--deep:#1226bf;--panel:#eef0fb;--line:#c4c9e6;--pink:#ff5c93;--yel:#ffd91a;--mint:#3fe0b0;--org:#ff8a2b;--act:#c4004f;--on:#0c1240;--onink:#fff;--disp:"Gasoek One","Pretendard Variable",sans-serif}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans KR","Malgun Gothic",sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;font-weight:400;line-height:1.1;margin:0}h2{font-size:26px}h3{font-size:22px}
-.in{max-width:1180px;margin:auto;padding-inline:max(16px,3vw)}
-button,input,select,textarea{font:inherit;color:inherit;min-height:44px;border-radius:8px}
-input,select,textarea{width:100%;border:1px solid var(--line);background:var(--bg);padding:8px 12px}
-button{border:1px solid var(--line);background:var(--bg);padding:8px 16px;cursor:pointer}
-button:disabled{opacity:.5;cursor:default}
-:focus-visible{outline:3px solid var(--hold);outline-offset:2px}
-label{display:block;font-size:14px;color:var(--soft)}label>input,label>select{color:var(--ink);font-size:16px;margin-top:4px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.01em;word-break:keep-all;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}h1,h2,.tape{font-family:var(--disp);font-weight:400}.tape{font-family:inherit;font-weight:900}h3{font-size:20px;font-weight:800}
+.in{max-width:1180px;margin:auto;padding-inline:max(20px,3vw)}
+button,input,select,textarea{font:inherit;color:inherit;letter-spacing:inherit;min-height:46px;border-radius:4px}
+input,select,textarea{width:100%;border:0;border-bottom:3px solid var(--ink);border-radius:0;background:transparent;padding:8px 2px;font-weight:600}
+input::placeholder{color:#8489a8;font-weight:400}
+button{border:0;background:var(--panel);padding:8px 16px;font-weight:700;cursor:pointer}
+button:hover{background:#dfe3f8}button:active{transform:translateY(1px)}button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--pink);outline-offset:3px}
+label{display:block;font-size:14px;font-weight:600;color:var(--soft)}label>input,label>select{color:var(--ink);font-size:16px}
 p{margin:0}.row{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!important}
+/* 스타트 홀드에 붙이는 테이프 */
+.tape{display:inline-block;color:var(--ink);background:var(--t,var(--yel));font-size:19px;letter-spacing:-.02em;line-height:1;padding:9px 20px 9px 15px;transform:rotate(-1.6deg);transform-origin:left;clip-path:polygon(0 0,98% 0,100% 18%,97.5% 34%,100% 52%,98% 70%,99.5% 100%,1% 100%,2.5% 80%,0 62%,1.8% 40%,.3% 22%)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <style>
 header{background:var(--wall);color:#fff;position:relative;overflow:hidden}
-header .in{padding-block:30px 28px;position:relative}
-header h1{font-size:clamp(34px,5vw,50px)}header p{color:#cfe5e0;margin:8px 0 18px;max-width:34em}
-header svg{position:absolute;right:0;top:0;height:100%;width:46%}
-header .row{align-items:end}header label{color:#cfe5e0}header input{display:block;width:170px;color-scheme:light;background:#fff;color:#12292d!important;border:0}
-header button{border-color:#8fbdb5;background:transparent}
-@media(max-width:720px){header svg{opacity:.28;width:80%}}
+header .in{position:relative;padding-block:clamp(34px,6vw,64px) clamp(30px,5vw,52px)}
+header h1{font-size:clamp(54px,12vw,104px);line-height:1;letter-spacing:0}
+header p{margin:14px 0 0;font-weight:600;font-size:17px;max-width:14em;text-wrap:balance}@media(min-width:700px){header p{max-width:none}}@media(max-width:699px){header .big{display:none}}
+header svg{position:absolute;inset:0;width:100%;height:100%}
+header .row{align-items:end;margin-top:22px}header label{color:#fff}header input{display:block;width:180px;background:#fff;color:var(--ink)!important;border:0;padding:8px 12px}
+header button{background:var(--deep);color:#fff}header button:hover{background:#0d1c96}
 </style>
 <header>
-<svg viewBox="0 0 500 260" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
-<path d="M150 0 500 0V260H60Z" fill="#16625e"/><path d="M330 0 500 0V260H400Z" fill="#1c7771"/>
-<g fill="#0a3534"><path d="M212 214q22-20 48-6 8 18-16 24-34 4-32-18M284 158q28-14 40 8 0 22-26 18-22-6-14-26M356 98q26-12 44 6 4 22-22 22-30-4-22-28M430 40q22-12 38 6 2 20-22 20-24-4-16-26" transform="translate(7 9)"/></g>
-<g fill="#e8502e"><path d="M212 214q22-20 48-6 8 18-16 24-34 4-32-18M284 158q28-14 40 8 0 22-26 18-22-6-14-26M356 98q26-12 44 6 4 22-22 22-30-4-22-28M430 40q22-12 38 6 2 20-22 20-24-4-16-26"/></g>
-<g fill="#f7c9b8"><circle cx="236" cy="218" r="4"/><circle cx="304" cy="166" r="4"/><circle cx="378" cy="108" r="4"/><circle cx="448" cy="50" r="4"/></g>
-<g fill="#f2f5f0"><path d="M170 96q16-10 28 4-2 16-18 14-14-4-10-18M460 170q20-8 28 8-4 18-22 14-14-6-6-22M250 60q14-8 22 4-2 12-14 12-12-4-8-16"/></g>
+<svg viewBox="0 0 1000 360" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+<defs><pattern id="nut" width="50" height="50" patternUnits="userSpaceOnUse"><circle cx="25" cy="25" r="2.6" fill="#0d1c96"/></pattern></defs>
+<path d="M620 0H1000V360H500Z" fill="#2c49ff"/><path d="M860 0H1000V360H930Z" fill="#4a64ff"/><path d="M0 0H1000V360H0Z" fill="url(#nut)"/>
+<g fill="#0d1c96" opacity=".5"><path d="M818 34 966 78 846 176Z"/><path d="M884 236q62-46 104-8 26 40-10 54-24-26-52-14-34 18-46 2-12-16 4-34Z"/><path d="M742 300q-6-30 24-36 22-6 34 8 16-14 34-2 20 16 4 40-14 22-46 20-42-2-50-30Z"/><path class="big" d="M700 110q34-14 60 4l-10 26q-26 8-52-2Z"/></g>
+<path d="M806 20 954 64 872 88Z" fill="#ff8fb6"/><path d="M806 20 872 88 834 162Z" fill="#ff5c93"/><path d="M954 64 834 162 872 88Z" fill="#d93672"/>
+<path d="M872 222q62-46 104-8 26 40-10 54-24-26-52-14-34 18-46 2-12-16 4-34Z" fill="#ffd91a"/><path d="M884 226q46-28 80-6 12 12 8 24-30-24-60-8-22 10-32 8-6-8 4-18Z" fill="#fff0a0"/>
+<path d="M730 286q-6-30 24-36 22-6 34 8 16-14 34-2 20 16 4 40-14 22-46 20-42-2-50-30Z" fill="#3fe0b0"/><path d="M742 280q0-18 18-20 16 0 24 12 16-14 30-4 4 4 4 10-16-4-30 8-22-14-46-6Z" fill="#b2f8e2"/>
+<g class="big"><path d="M690 98q34-14 60 4l-10 26q-26 8-52-2Z" fill="#ff8a2b"/><path d="M690 98q34-14 60 4l-3 8q-30-10-58-2Z" fill="#ffc48f"/><circle cx="718" cy="116" r="3.5" fill="#0c1240"/></g>
+<g fill="#0c1240"><circle cx="862" cy="74" r="4"/><circle cx="966" cy="238" r="4"/><circle cx="800" cy="300" r="4"/></g>
+<g fill="#fff"><path d="M838 172l34-8 3 12-35 8Z"/><path d="M842 190l33-7 3 11-34 8Z"/></g>
 </svg>
 <div class="in"><h1>클라이맥스</h1><p id="lead">활동 사진을 올리고 내용을 확인해 주세요.</p>
 <div class="row adm" hidden><label>활동 연월<input type="month" id="month"></label><button id="importBtn">지난 보고서에서 명단 가져오기</button><input type="file" id="importFile" accept=".xlsx" hidden></div>
@@ -45,59 +53,63 @@ header button{border-color:#8fbdb5;background:transparent}
 <style>
 main{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:36px;padding-block:32px 64px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
-section{margin-bottom:36px}section>h2{margin-bottom:12px}
-.chip{border-radius:22px;padding:8px 16px}.chip[aria-pressed=true]{background:var(--on);color:var(--onink);border-color:var(--on)}
-.who{display:inline-flex;align-items:center;border-radius:22px;background:var(--panel);padding-left:16px}.who button{border:0;background:none;padding:0 14px;color:var(--soft)}
+section{margin-bottom:36px}section>h2{margin-bottom:16px}
+.chip{background:#fff;box-shadow:inset 0 0 0 2px var(--line)}.chip[aria-pressed=true]{background:var(--mint);box-shadow:none}
+.who{display:inline-flex;align-items:center;border-radius:4px;background:var(--panel);padding-left:14px;font-weight:700}.who button{border:0;background:none;padding:0 14px;color:var(--soft)}
 .add{display:flex;gap:8px;margin-top:10px;max-width:380px}.add button{flex:none}
-.drop{display:block;width:100%;border:2px dashed var(--on);border-radius:12px;background:var(--panel);padding:26px 16px;text-align:center}.drop b{display:block;font-size:18px;color:var(--ink)}.drop.over{border-color:var(--hold)}
+.drop{display:block;width:100%;border-radius:4px;background:radial-gradient(circle,#0d1c96 2px,transparent 2.6px) 0 0/28px 28px,var(--wall);color:#fff;padding:34px 16px;text-align:center}.drop:hover{background:radial-gradient(circle,#0d1c96 2px,transparent 2.6px) 0 0/28px 28px,var(--deep)}.drop b{display:block;font-size:24px;font-weight:900;line-height:1.25;letter-spacing:-.03em;margin-bottom:2px}.drop.over{outline:4px solid var(--pink)}
 .note{font-size:14px;color:var(--soft);margin-top:8px}
-.act{background:var(--panel);border-radius:14px;padding:18px;margin-top:16px}.act .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
+.act{border-top:4px solid var(--ink);padding:18px 0 10px;margin-top:28px}.act .row .chip{padding-inline:14px}.act .top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}
 .f{display:grid;grid-template-columns:170px minmax(0,1fr) 120px;gap:10px;margin-bottom:12px}@media(max-width:560px){.f{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.f .place{grid-column:1/-1;order:3}}
-.photos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ph{position:relative;height:120px}.ph img{height:120px;max-width:200px;object-fit:cover;border-radius:8px;display:block}.ph button{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;background:#12292dcc;color:#fff}.ph span{position:absolute;left:4px;bottom:4px;background:#12292dcc;color:#fff;font-size:13px;border-radius:5px;padding:1px 6px}
-.addph{width:120px;height:120px;border-style:dashed}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}.ph{position:relative;height:120px}.ph img{height:120px;max-width:200px;object-fit:cover;border-radius:4px;display:block}.ph button{position:absolute;right:4px;top:4px;min-height:36px;width:36px;padding:0;border:0;background:#0c1240d9;color:#fff}.ph span{position:absolute;left:4px;bottom:4px;background:#0c1240d9;color:#fff;font-size:13px;border-radius:5px;padding:1px 6px}
+.addph{width:120px;height:120px}
 .guest{display:flex;gap:8px;margin-top:8px}.guest button{flex:none}.txt{color:var(--act);border:0;background:none;padding:8px 4px}
 .act>label{margin-top:12px}.hint{margin:-4px 0 0}.hint:empty{display:none}
 </style>
 <style>
-#send{max-width:620px;padding-block:28px 64px}#send .g{margin-bottom:22px}#send .g>label,#send .g>h2{font-size:22px;font-family:"Do Hyeon","IBM Plex Sans KR",sans-serif;color:var(--ink);display:block;line-height:1.2;margin-bottom:8px}
-#go{width:100%;background:#c23a1a;color:#fff;border:0;font-size:18px;font-weight:600;min-height:56px}#sendMsg:not(:empty){margin-top:12px;font-weight:600}
-#fWho>div{display:flex;gap:8px;margin-bottom:8px}#fWho button{flex:none}#shots:empty{display:none}#shots{margin:12px 0 0}#toAdmin{display:inline-block;margin-top:28px;color:var(--ink)}
+#send{max-width:600px;padding-block:34px 72px}#send .g{margin-bottom:38px}#send .tape{margin-bottom:14px}
+#send input{font-size:20px;min-height:52px}#send .g:nth-of-type(1){--t:var(--pink)}#send .g:nth-of-type(2){--t:var(--yel)}#send .g:nth-of-type(3){--t:var(--mint)}#send .g:nth-of-type(4){--t:var(--org)}
+#go{width:100%;background:var(--ink);color:#fff;font:400 32px/1 var(--disp);letter-spacing:.06em;min-height:80px;border-radius:46px 34px 52px 30px/38px 46px 32px 44px}#go:hover{background:var(--wall)}#sendMsg:not(:empty){margin-top:16px;font-weight:700}
+#fWho>div{display:flex;gap:8px;margin-bottom:8px}#fWho button{flex:none}#fAdd{margin-top:6px}#shots:empty{display:none}#shots{margin:12px 0 0}#toAdmin{display:inline-block;margin-top:28px;color:var(--ink)}
 </style>
 <form id="send" class="in" novalidate>
-<div class="g"><h2>사진</h2><button type="button" class="drop" id="shotDrop"><b>사진 올리기</b>원본 사진만 업로드해 주세요 (최대 2장)</button><input type="file" id="shotFile" accept="image/jpeg,image/png,.heic,.heif" multiple hidden><div class="photos" id="shots"></div><p class="note" id="shotMsg" role="status"></p></div>
-<div class="g"><label for="fDate">날짜</label><input type="date" id="fDate"></div>
-<div class="g"><label for="fPlace">위치</label><input id="fPlace" list="places" autocomplete="off" placeholder="예: 서울숲클라이밍 구로점"></div>
-<div class="g"><h2>참여자</h2><div id="fWho"></div><button type="button" id="fAdd">추가</button><datalist id="names"></datalist></div>
+<div class="g"><h2 class="tape">사진</h2><button type="button" class="drop" id="shotDrop"><b>사진 올리기</b>원본 사진만 업로드해 주세요 (최대 2장)</button><input type="file" id="shotFile" accept="image/jpeg,image/png,.heic,.heif" multiple hidden><div class="photos" id="shots"></div><p class="note" id="shotMsg" role="status"></p></div>
+<div class="g"><label for="fDate" class="tape">날짜</label><input type="date" id="fDate"></div>
+<div class="g"><label for="fPlace" class="tape">위치</label><input id="fPlace" list="places" autocomplete="off" placeholder="예: 서울숲클라이밍 구로점"></div>
+<div class="g"><h2 class="tape">참여자</h2><div id="fWho"></div><button type="button" id="fAdd">추가</button><datalist id="names"></datalist></div>
 <button id="go">제출</button><p id="sendMsg" role="status"></p>
 <a id="toAdmin" href="#admin" hidden>관리자 페이지</a>
 </form>
 <form id="login" class="in" hidden style="max-width:420px;padding-block:32px 64px"><label for="pw">관리자 비밀번호</label><input id="pw" type="password" autocomplete="current-password"><button style="margin-top:12px">들어가기</button><p id="pwMsg" class="note" role="status"></p></form>
 <main class="in adm" hidden><div>
-<section><h2>제출된 활동</h2><p id="subMsg" role="status">불러오는 중이에요.</p><div class="row" id="subMonths" style="margin-top:8px"></div><p style="margin-top:10px"><a href="#" id="toForm" style="color:inherit">입력 페이지 보기</a></p></section>
-<section><h2>회원 명단</h2><div class="row" id="roster"></div>
+<section><h2 class="tape" style="--t:var(--mint)">제출된 활동</h2><p id="subMsg" role="status">불러오는 중이에요.</p><div class="row" id="subMonths" style="margin-top:8px"></div><p style="margin-top:10px"><a href="#" id="toForm" style="color:inherit">입력 페이지 보기</a></p></section>
+<section><h2 class="tape" style="--t:var(--yel)">회원 명단</h2><div class="row" id="roster"></div>
 <form class="add" id="addMember"><input id="newMember" placeholder="이름" aria-label="추가할 회원 이름" autocomplete="off"><button>추가</button></form>
 <p class="note">참석자를 고를 때 쓰는 명단이에요. 이 브라우저에만 저장돼요.</p></section>
-<section><h2>활동</h2>
+<section><h2 class="tape" style="--t:var(--pink)">활동</h2>
 <button class="drop" id="drop"><b>사진을 한꺼번에 넣기</b>촬영일과 위치를 읽어서 날짜와 암장을 자동으로 채워요</button><input type="file" id="bulk" accept="image/jpeg,image/png,.heic,.heif" multiple hidden>
 <p class="note" id="photoMsg" role="status"></p>
 <div id="acts"></div><p style="margin-top:14px"><button id="addAct">사진 없이 활동 추가</button></p>
 <datalist id="places"></datalist></section>
 </div>
 <style>
-aside{position:sticky;top:16px}@media(max-width:900px){aside{position:static}}
-aside table{width:100%;border-collapse:collapse;margin:12px 0}aside td,aside th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:400}aside td:first-child,aside th:first-child{text-align:left}aside th{font-size:14px;color:var(--soft)}
-.won{font:44px/1.1 "Do Hyeon",sans-serif}.won small{font-size:22px}
-#save{width:100%;background:var(--hold);background:#c23a1a;color:#fff;border:0;font-size:18px;font-weight:600;min-height:54px;margin-top:14px}
+#mon{grid-column:1/-1;margin:0}#mon table{width:100%;border-collapse:collapse;border-top:4px solid var(--ink)}#mon th{font-size:14px;color:var(--soft);text-align:left;padding:10px 8px 10px 0}#mon td{border-top:1px solid var(--line);padding:12px 8px 12px 0;font-weight:700;white-space:nowrap}#mon td:first-child{font-size:20px;font-weight:900}#mon td:last-child{width:70%}#mon th:last-child{width:70%}#mon .row button{flex:0 1 190px}#mon .rep{background:var(--ink);color:#fff}#mon .rep:hover{background:var(--wall)}@media(max-width:560px){#mon td:last-child,#mon th:last-child{width:52%}#mon .row button{flex:1 1 100%}}
+
+aside table{width:100%;border-collapse:collapse;margin:12px 0}aside td,aside th{padding:7px 0;border-bottom:1px solid var(--line);text-align:right;font-weight:600}aside td:first-child,aside th:first-child{text-align:left}aside th{font-size:14px;color:var(--soft)}
+.won{font:400 56px/1 var(--disp);letter-spacing:.01em;margin-top:16px}.won small{font:900 24px/1 "Pretendard Variable",sans-serif;margin-left:6px}
+#save{width:100%;background:var(--ink);color:#fff;font-size:21px;font-weight:900;min-height:64px;margin-top:14px;border-radius:40px 30px 44px 28px/34px 40px 28px 38px}#save:hover{background:var(--wall)}
 #warn{padding-left:18px;margin:12px 0;font-size:15px}#warn li{margin-bottom:6px}#warn .bad{color:var(--act);font-weight:600}
 aside details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}summary{cursor:pointer;padding:8px 0}aside details label{margin-top:10px}
 </style>
-<aside><h2>지원금 합계</h2><div class="won"><span id="won">0</span><small>원</small></div>
+<aside><h2 class="tape" style="--t:var(--org)">지원금 합계</h2><div class="won"><span id="won">0</span><small>원</small></div>
 <table><thead><tr><th>구분</th><th>인원</th><th>지원금</th></tr></thead><tbody id="sum"></tbody></table>
 <div id="counts" class="note"></div><ul id="warn"></ul>
 <button id="save">엑셀 저장</button><p class="note" id="saveMsg" role="status"></p><p class="note">사진은 원본 파일 그대로 들어가서 촬영 시간과 위치도 남아요. 엑셀에서 다시 저장하면 지워질 수 있으니 받은 파일을 그대로 제출하세요.</p>
 <details id="info" open><summary>보고서 정보</summary>
 <label>작성일<input type="date" id="written"></label><label>작성자<input id="writer" autocomplete="off"></label><label>동호회장<input id="president" autocomplete="off"></label><label>종목<input id="sport"></label><label>동호회명<input id="club"></label></details>
-</aside></main>
+</aside>
+<section id="mon"><h2 class="tape" style="--t:var(--yel)">월별 다운로드</h2>
+<table><thead><tr><th>월</th><th>제출</th><th>파일</th></tr></thead><tbody id="monRows"></tbody></table><p class="note" id="monMsg" role="status">제출된 활동이 생기면 월별로 나와요.</p></section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
 <script src="report.js"></script>
 <script src="config.js"></script>
@@ -105,11 +117,12 @@ aside details{border-top:1px solid var(--line);margin-top:18px;padding-top:6px}s
 {
 const $ = id => document.getElementById(id), KEY = 'climax-report-v1', R = window.Report;
 const pad = n => String(n).padStart(2, '0'), ymd = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`, today = ymd(new Date());
-const S = { month: today.slice(0, 7), sport: '클라이밍', club: '클라이맥스', writer: '', president: '', members: [], places: [], spots: [], skip: [], acts: [] };
+const S = { month: today.slice(0, 7), sport: '클라이밍', club: '클라이맥스', writer: '', president: '', members: [], places: [], spots: [], skip: [], acts: [], saved: {}, cur: '' };
 try { Object.assign(S, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) { /* 저장소를 못 쓰면 새로 시작 */ }
-S.written = today; S.acts.forEach(a => { a.photos = []; a.busy = a.lost = false; });
-let seq = S.acts.reduce((m, a) => Math.max(m, a.id), 0);
-const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, acts: S.acts.map(a => ({ ...a, photos: [] })) })); } catch (e) { /* 무시 */ } };
+S.written = today; [S.acts, ...Object.values(S.saved)].flat().forEach(a => { a.photos = []; a.busy = a.lost = false; });
+let seq = [S.acts, ...Object.values(S.saved)].flat().reduce((m, a) => Math.max(m, a.id), 0);
+const bare = a => ({ ...a, photos: [] });
+const keep = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...S, acts: S.acts.map(bare), saved: Object.fromEntries(Object.entries(S.saved).map(([m, l]) => [m, l.map(bare)])) })); } catch (e) { /* 무시 */ } };
 const el = (t, p = {}, ...kids) => { const n = document.createElement(t); for (const k in p) k in n && k !== 'list' ? n[k] = p[k] : n.setAttribute(k, p[k]); n.append(...kids); return n; };
 const md = d => `${+d.slice(5, 7)}/${+d.slice(8)}`, num = n => n.toLocaleString('ko-KR');
 const newAct = o => { const a = { id: ++seq, date: '', place: '', content: '', sheet: 0, members: [], guests: [], photos: [], ...o }; S.acts.push(a); return a; };
@@ -279,6 +292,13 @@ async function fetchPhotos(a) {
 // 고른 달의 제출만 활동 목록에 맞춘다. 이미 들어온 활동은 관리자가 고친 내용을 유지한다.
 function sync() {
   if (!subs || !canManage) return;
+  // 달을 바꾸면 고친 내용을 달마다 따로 보관했다가 다시 꺼낸다
+  if (S.cur && S.cur !== S.month) {
+    const move = S.acts.filter(a => !a.sub && a.date.slice(0, 7) !== S.cur);
+    S.saved[S.cur] = S.acts.filter(a => !move.includes(a));
+    S.acts = [...(S.saved[S.month] || []), ...move]; delete S.saved[S.month];
+  }
+  S.cur = S.month;
   const inMonth = subs.filter(x => x.date.slice(0, 7) === S.month), want = inMonth.filter(x => !S.skip.includes(x.id));
   S.acts = S.acts.filter(a => !a.sub || want.some(x => x.id === a.sub));
   for (const x of want) if (!S.acts.some(a => a.sub === x.id)) newAct({ sub: x.id, date: x.date, place: x.place, members: x.members, ids: x.photos });
@@ -287,7 +307,24 @@ function sync() {
   $('subMsg').textContent = `${S.month ? +S.month.slice(5) + '월' : ''} 제출 ${inMonth.length}건` + (inMonth.length > want.length ? ` (${inMonth.length - want.length}건은 뺐어요)` : '');
   const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].filter(m => m !== S.month).sort().reverse();
   $('subMonths').replaceChildren(...(inMonth.length > want.length ? [el('button', { textContent: '뺀 제출 다시 넣기', onclick: () => { S.skip = S.skip.filter(id => !inMonth.some(x => x.id === id)); sync(); } })] : []), ...months.map(m => el('button', { textContent: `${m.slice(0, 4)}년 ${+m.slice(5)}월 ${subs.filter(x => x.date.slice(0, 7) === m).length}건 보기`, onclick: () => { S.month = $('month').value = m; sync(); } })));
-  draw(); S.acts.filter(a => a.ids && !a.photos.length && !a.busy && !a.lost).forEach(fetchPhotos);
+  drawMonths(); draw(); S.acts.filter(a => a.ids && !a.photos.length && !a.busy && !a.lost).forEach(fetchPhotos);
+}
+
+function drawMonths() {
+  const months = [...new Set(subs.map(x => x.date.slice(0, 7)))].sort().reverse();
+  $('monRows').replaceChildren(...months.map(m => { const name = `${m.slice(2, 4)}년 ${+m.slice(5)}월`; return el('tr', {},
+    el('td', { textContent: name }), el('td', { textContent: subs.filter(x => x.date.slice(0, 7) === m).length + '건' }),
+    el('td', {}, el('div', { className: 'row' }, el('button', { className: 'rep', textContent: '보고서 다운', 'aria-label': name + ' 보고서 다운', onclick: () => downMonth(m, name) }), el('button', { textContent: '송금시트 준비 중', 'aria-label': name + ' 송금시트 준비 중', disabled: true })))); }));
+  if (months.length && /나와요/.test($('monMsg').textContent)) $('monMsg').textContent = '';
+}
+async function downMonth(m, name) {
+  const say = t => { $('monMsg').textContent = t; };
+  if (S.month !== m) { S.month = $('month').value = m; sync(); }
+  say(`${name} 사진을 불러오는 중이에요.`);
+  while (S.month === m && S.acts.some(a => a.busy)) await new Promise(r => setTimeout(r, 200));
+  if (S.month !== m) return say('');
+  if ($('save').disabled) { say(`${name} 보고서를 만들 수 없어요. 위쪽 지원금 합계 아래의 안내를 확인해 주세요.`); return; }
+  await $('save').onclick(); say($('saveMsg').textContent);
 }
 
 // ---- 입력 페이지 ----
