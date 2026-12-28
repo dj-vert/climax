@@ -61,16 +61,14 @@
   const week = d => Math.floor((serial(d) - 2) / 7);
   function assign(acts) {
     const list = [...acts].sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : 0);
-    const sheets = [[], [], [], []], over = [];
-    list.filter(a => a.sheet).forEach(a => sheets[a.sheet - 1].push(a));
-    const groups = [];
-    for (const a of list.filter(a => !a.sheet)) {
+    const sheets = [[], [], [], []], groups = [];
+    for (const a of list) {
       const last = groups[groups.length - 1];
       if (last && a.date && last[0].date && week(last[0].date) === week(a.date)) last.push(a); else groups.push([a]);
     }
-    const free = [0, 1, 2, 3].filter(i => !sheets[i].length);
-    groups.forEach((g, i) => i < free.length ? sheets[free[i]].push(...g) : over.push(...g));
-    return { sheets, over };
+    // 활동한 주를 날짜순으로 1회부터 채운다. 양식이 4회까지라 다섯째 주부터는 4회에 함께 적는다.
+    groups.forEach((g, i) => sheets[Math.min(i, 3)].push(...g));
+    return { sheets, weeks: groups.length };
   }
 
   // '서울숲클라이밍 구로점 / 잠실점'처럼 같은 암장 이름은 한 번만 쓴다 (장소 칸이 좁다)
@@ -150,8 +148,7 @@
   const sign = n => n ? [...n.replace(/\s/g, '')].join(' ') + ' (인)' : '(인)';
 
   async function build(d, tpl, JSZip) {
-    const { sheets, over } = assign(d.acts);
-    if (over.length) throw new Error('4개 시트에 다 들어가지 않는 활동이 있어요.');
+    const { sheets } = assign(d.acts);
     const S = sheets.map(merge), T = tally(S), files = { ...tpl }, zip = new JSZip();
     if (S.some(s => s.members.length > 60 || s.guests.length > 20)) throw new Error('한 시트에는 회원 60명, 비회원 20명까지 들어가요.');
     if (T.count.size > 75 || T.guests.size > 25) throw new Error('메인 시트에는 회원 75명, 비회원 25명까지 들어가요.');
