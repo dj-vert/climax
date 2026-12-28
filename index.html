@@ -362,7 +362,7 @@ function takeSubs(rows) {
 }
 use('user').then(async u => { if (u) { canManage = await u.canEdit(); route(); sync(); } });
 async function enter() {
-  try { const j = await call('list'); canManage = true; try { sessionStorage.setItem('climax-pass', pass); } catch (e) { /* 무시 */ } $('pw').value = ''; route(); takeSubs(j.items); }
+  try { const j = await call('list'); canManage = true; try { sessionStorage.setItem('climax-pass', pass); } catch (e) { /* 무시 */ } $('pw').value = ''; for (const k of ['writer', 'president']) if (j[k]) { $(k).value = S[k] = j[k]; $(k).readOnly = true; } route(); takeSubs(j.items); }
   catch (e) { pass = ''; $('pwMsg').textContent = e.say || '연결하지 못했어요. 잠시 뒤 다시 시도해 주세요.'; }
 }
 $('login').onsubmit = e => { e.preventDefault(); pass = $('pw').value; $('pwMsg').textContent = '확인하는 중이에요.'; enter(); };
