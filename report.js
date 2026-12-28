@@ -57,34 +57,37 @@
     return r.w && r.h ? r : null;
   }
 
-  // 여러 활동을 1회~4회 시트에 나눈다. 5개 이상이면 같은 주의 활동부터 한 시트로 묶는다.
+  // 한 주가 한 시트다. 같은 주(월~일)의 활동은 한 시트에 함께 적는다.
   const week = d => Math.floor((serial(d) - 2) / 7);
   function assign(acts) {
     const list = [...acts].sort((a, b) => (a.date || '9999') < (b.date || '9999') ? -1 : (a.date || '9999') > (b.date || '9999') ? 1 : 0);
     const sheets = [[], [], [], []], over = [];
     list.filter(a => a.sheet).forEach(a => sheets[a.sheet - 1].push(a));
-    let groups = list.filter(a => !a.sheet).map(a => [a]);
-    const free = [0, 1, 2, 3].filter(i => !sheets[i].length);
-    while (groups.length > free.length) {
-      let best = -1;
-      for (let i = 1; i < groups.length; i++) {
-        const x = groups[i - 1], y = groups[i];
-        if (x[0].date && y[0].date && week(x[0].date) === week(y[0].date) && (best < 0 || x.length + y.length < groups[best - 1].length + groups[best].length)) best = i;
-      }
-      if (best < 0) break;
-      groups[best - 1] = groups[best - 1].concat(groups.splice(best, 1)[0]);
+    const groups = [];
+    for (const a of list.filter(a => !a.sheet)) {
+      const last = groups[groups.length - 1];
+      if (last && a.date && last[0].date && week(last[0].date) === week(a.date)) last.push(a); else groups.push([a]);
     }
+    const free = [0, 1, 2, 3].filter(i => !sheets[i].length);
     groups.forEach((g, i) => i < free.length ? sheets[free[i]].push(...g) : over.push(...g));
     return { sheets, over };
   }
 
+  // '서울숲클라이밍 구로점 / 잠실점'처럼 같은 암장 이름은 한 번만 쓴다 (장소 칸이 좁다)
+  const joinPlaces = ps => { const head = (ps[0] || '').split(' ')[0]; return ps.map((x, i) => i && x.startsWith(head + ' ') && x.length > head.length + 1 ? x.slice(head.length + 1) : x).join(' / '); };
+  // 시트에는 사진 2장까지. 활동이 둘이면 활동마다 한 장씩 고른다.
+  function pickPhotos(acts, max = 2) {
+    const out = acts.map(() => []); let n = 0;
+    for (let k = 0; n < max && acts.some(a => (a.photos || [])[k]); k++) acts.forEach((a, i) => { if (n < max && (a.photos || [])[k]) { out[i].push(a.photos[k]); n++; } });
+    return out.flat();
+  }
   const autoText = place => place ? `${place}에서 동호회 활동 및 세션 진행` : '';
   function merge(acts) {
     const names = acts.flatMap(a => a.members), places = uniq(acts.map(a => a.place).filter(Boolean));
     return {
-      dates: uniq(acts.map(a => a.date).filter(Boolean)), place: places.join(' / '),
+      dates: uniq(acts.map(a => a.date).filter(Boolean)), place: joinPlaces(places),
       content: uniq(acts.map(a => a.content || autoText(a.place)).filter(Boolean)).map((t, i, l) => l.length > 1 && acts.length === l.length && acts[i].date ? `[${+acts[i].date.slice(5, 7)}/${+acts[i].date.slice(8)}] ${t}` : t).join(' / '),
-      members: names, guests: acts.flatMap(a => a.guests).filter(g => g.name), photos: acts.flatMap(a => a.photos || [])
+      members: names, guests: acts.flatMap(a => a.guests).filter(g => g.name), photos: pickPhotos(acts)
     };
   }
   function tally(sheets) {
@@ -210,7 +213,7 @@
     if (!main || !book['1회']) throw new Error('월간 활동 보고 양식이 아니에요.');
     const members = [], places = [];
     for (let i = 0; i < 75; i++) members.push(main[SPOT(i, 25, 8)]);
-    for (const n of ['1회', '2회', '3회', '4회']) if (book[n]) places.push(...(book[n].D3 || '').split(' / '));
+    for (const n of ['1회', '2회', '3회', '4회']) if (book[n]) { const ps = (book[n].D3 || '').split(' / '), head = ps[0].includes(' ') ? ps[0].split(' ')[0] + ' ' : ''; places.push(...ps.map((x, i) => i && head && !x.includes(' ') ? head + x : x)); }
     const name = s => (s || '').replace(/\(인\)|\s/g, '');
     return { sport: main.D2, club: main.D3, writer: name(main.K44), president: name(main.K45), members: uniq(members.filter(Boolean)), places: uniq(places.filter(Boolean)) };
   }
