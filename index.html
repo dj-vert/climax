@@ -4,6 +4,7 @@
 <meta name="claude:search" content="클라이밍 동호회 활동 제출 양식. 사진을 올리면 촬영일과 위치가 채워지고, 날짜·위치·참여자를 고쳐 제출한다. 관리 화면에서는 제출된 활동을 모아 월간 활동 보고서 엑셀을 만든다. 파란 암벽과 색 테이프 모양의 한국어 입력 화면.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Permanent+Marker&display=swap" rel="stylesheet">
 <link href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" rel="stylesheet">
 <meta name="theme-color" content="#e6bf87">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png?v=2">
@@ -30,7 +31,7 @@ p{margin:0}.row{display:flex;flex-wrap:wrap;gap:8px}[hidden]{display:none!import
 <style>
 header{background:var(--wood),var(--wall);color:var(--ink);position:relative;overflow:hidden}
 header .in{position:relative;padding-block:clamp(34px,6vw,64px) clamp(30px,5vw,52px)}
-#org{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}header h1{font-size:clamp(46px,9vw,84px);line-height:1.05;letter-spacing:-.045em}
+#org{font-size:18px;font-weight:800;letter-spacing:-.02em;margin-bottom:6px}header h1{font:400 clamp(58px,10vw,92px)/1.05 "Permanent Marker","Pretendard Variable",cursive;letter-spacing:0;transform:rotate(-3deg);transform-origin:left}header h1 span{font:var(--w) .5em/1 "Pretendard Variable",Pretendard,sans-serif;letter-spacing:-.03em;margin-left:.35em;white-space:nowrap}
 header p{margin:14px 0 0;font-weight:600;font-size:17px;max-width:14em;text-wrap:balance}@media(min-width:700px){header p{max-width:none}}@media(max-width:699px){header .big{display:none}}
 header svg{position:absolute;inset:0;width:100%;height:100%}
 header .row{align-items:end;margin-top:22px}header label{color:var(--ink)}header input{display:block;width:180px;background:#fff;color:var(--ink)!important;border:0;padding:8px 12px}
@@ -48,7 +49,7 @@ header button{background:var(--deep);color:#fff}header button:hover{background:#
 <g fill="#241813"><circle cx="862" cy="74" r="4"/><circle cx="966" cy="238" r="4"/><circle cx="800" cy="300" r="4"/></g>
 <g fill="#fff"><path d="M838 172l34-8 3 12-35 8Z"/><path d="M842 190l33-7 3 11-34 8Z"/></g>
 </svg>
-<div class="in"><div id="org">롯데이노베이트</div><h1>클라이맥스</h1><p id="lead">활동 사진을 올리고 내용을 확인해 주세요.</p>
+<div class="in"><div id="org">롯데이노베이트</div><h1>Climax</h1><p id="lead">활동 사진을 올리고 내용을 확인해 주세요.</p>
 <div class="row adm" hidden><label>활동 연월<input type="month" id="month"></label></div>
 </div>
 </header>
@@ -106,11 +107,11 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1700"></script>
-<script src="config.js?v=20261228-1700"></script>
+<script src="report.js?v=20261228-1715"></script>
+<script src="config.js?v=20261228-1715"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1700';
+const VER = '20261228-1715';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -448,7 +449,7 @@ function route() {
   $('login').hidden = !(API && want && !adm);
   document.querySelectorAll('.adm').forEach(n => n.hidden = !adm); const shut = !!API && (!LINK || badLink); $('send').hidden = adm || (API && want) || shut; $('noLink').hidden = !shut || want; $('toAdmin').hidden = API ? true : !canManage;
   $('org').hidden = adm;
-  document.title = document.querySelector('h1').textContent = adm ? '클라이맥스 관리자' : '클라이맥스';
+  document.title = adm ? '클라이맥스 관리자' : '클라이맥스'; document.querySelector('h1').replaceChildren('Climax', ...(adm ? [el('span', { textContent: '관리자' })] : []));
   $('lead').textContent = adm ? '제출된 활동을 확인하고 월별 파일을 받으세요.' : '활동 사진을 올리고 내용을 확인해 주세요.';
 }
 addEventListener('hashchange', () => { route(); scrollTo(0, 0); });
