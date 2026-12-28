@@ -105,11 +105,11 @@ section{margin-bottom:36px}section>h2{margin-bottom:16px}
 <p class="note" id="accMsg" role="status">같은 이름으로 저장하면 새 계좌로 바뀌어요.</p>
 </section></main>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" integrity="sha384-+mbV2IY1Zk/X1p/nWllGySJSUN8uMs+gUAN10Or95UBH0fpj6GfKgPmgC5EXieXG" crossorigin="anonymous"></script>
-<script src="report.js?v=20261228-1530"></script>
-<script src="config.js?v=20261228-1530"></script>
+<script src="report.js?v=20261228-1545"></script>
+<script src="config.js?v=20261228-1545"></script>
 <script>
 // 브라우저에 예전 화면이 남아 있으면 새 버전으로 한 번 바꿔 연다. 고칠 때마다 VER와 위의 ?v= 값을 함께 바꾼다
-const VER = '20261228-1530';
+const VER = '20261228-1545';
 fetch(location.href.split('#')[0], { cache: 'no-cache' }).then(r => r.ok ? r.text() : '').then(t => {
   const v = (t.match(/const VER = '([^']+)'/) || [])[1];
   if (!v || v === VER) return;
@@ -349,13 +349,9 @@ $('accForm').onsubmit = async e => {
   const had = accts && accts.some(a => a.name === x.name);
   if (await acctCall('saveAccounts', { items: [x] }, `${x.name} 계좌를 ${had ? '바꿨어요' : '추가했어요'}.`)) { $('acName').value = $('acNo').value = $('acBank').value = ''; $('acName').focus(); }
 };
-// 은행 업로드용 CSV는 한글 엑셀과 같은 CP949로 만든다
-let uhc = null;
-function cp949(text) {
-  if (!uhc) { uhc = new Map(); const d = new TextDecoder('euc-kr'); for (let a = 0x81; a < 0xff; a++) for (let b = 0x41; b < 0xff; b++) { const c = d.decode(new Uint8Array([a, b])); if (c.length === 1 && c !== '\ufffd' && !uhc.has(c)) uhc.set(c, [a, b]); } }
-  return new Uint8Array([...text].flatMap(c => c.charCodeAt(0) < 0x80 ? [c.charCodeAt(0)] : uhc.get(c) || [0x3f]));
-}
-const cell = v => /[",\r\n]/.test(v) ? `"${String(v).replace(/"/g, '""')}"` : String(v);
+// 하나은행 다건이체 업로드 양식(.xls)과 같은 칸·형식으로 만든다. 만드는 도구는 처음 누를 때만 불러온다
+let xlsLib = null;
+const loadXls = () => xlsLib = xlsLib || new Promise((ok, no) => { const s = el('script', { src: 'https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js', integrity: 'sha384-vtjasyidUo0kW94K5MXDXntzOJpQgBKXmE7e2Ga4LG0skTTLeBi97eFAXsqewJjw', crossOrigin: 'anonymous', onload: () => ok(window.XLSX), onerror: () => { xlsLib = null; no(new Error('xls')); } }); document.head.append(s); });
 async function downPay(m, name) {
   if (!accts) return monSay('계좌 목록을 아직 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.');
   if (!await openMonth(m, name)) return;
@@ -364,10 +360,14 @@ async function downPay(m, name) {
   const people = [...T.count], miss = people.filter(([n]) => !by.has(squash(n))).map(([n]) => n), many = people.filter(([, c]) => !(c in PAY)).map(([n]) => n);
   if (many.length) return monSay(`5회 이상은 활동비 금액이 정해져 있지 않아요: ${many.join(', ')}.`);
   const memo = `클맥${m.slice(2, 4)}Y${+m.slice(5)}월활동비`;
-  const lines = [['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'], ...people.map(([n, c]) => { const a = by.get(squash(n)); return [a ? BANKS[a.bank] : '', a ? `="${a.no.replace(/\D/g, '')}"` : '', PAY[c], a ? a.name : n, memo, memo, '']; // 계좌가 없으면 은행·계좌번호만 비운다. ="번호"로 써야 엑셀이 1.0E+11로 줄이거나 앞의 0을 지우지 않는다
-  })];
-  const url = URL.createObjectURL(new Blob([cp949(lines.map(l => l.map(cell).join(',')).join('\r\n') + '\r\n')], { type: 'text/csv' }));
-  const a = el('a', { href: url, download: `송금시트_${m.slice(2, 4)}년${+m.slice(5)}월_클라이맥스.csv` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
+  let X; try { X = await loadXls(); } catch (e) { return monSay('송금시트를 만드는 도구를 불러오지 못했어요. 인터넷 연결을 확인하고 다시 눌러 주세요.'); }
+  const T1 = v => ({ t: 's', v, z: '@' }), head = ['입금은행코드', '입금계좌번호', '이체금액', '예상예금주', '보내는분 통장표시내용', '받는분 통장표시내용', 'CMS/모집인코드'].map(T1);
+  // 계좌번호는 글자로 넣어 앞의 0과 끝자리가 그대로 남는다. 계좌가 없으면 은행·계좌번호만 비운다
+  const rows = people.map(([n, c]) => { const a = by.get(squash(n)); return [a ? { t: 'n', v: BANKS[a.bank] } : null, a ? T1(a.no.replace(/\D/g, '')) : null, { t: 'n', v: PAY[c], z: '0_ ' }, T1(a ? a.name : n), T1(memo), T1(memo), null]; });
+  const ws = X.utils.aoa_to_sheet([head, ...rows]); ws['!cols'] = [12, 23, 17, 12, 22, 20, 15].map(wch => ({ wch }));
+  const wb = X.utils.book_new(); X.utils.book_append_sheet(wb, ws, 'Sheet1');
+  const url = URL.createObjectURL(new Blob([X.write(wb, { bookType: 'biff8', type: 'array' })], { type: 'application/vnd.ms-excel' }));
+  const a = el('a', { href: url, download: `송금시트_${m.slice(2, 4)}년${+m.slice(5)}월_클라이맥스.xls` }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 6e4);
   monSay(`${name} 송금시트: ${people.length}명, 합계 ${num(people.reduce((t, [, c]) => t + PAY[c], 0))}원.` + (T.guests.size ? ` 비회원 ${T.guests.size}명은 넣지 않았어요.` : '') + (miss.length ? ` 계좌가 없어서 은행과 계좌번호를 비워 둔 사람: ${miss.join(', ')}.` : ''));
 }
 
